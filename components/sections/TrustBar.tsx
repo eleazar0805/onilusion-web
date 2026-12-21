@@ -12,9 +12,10 @@ const stats = [
 
 export default async function TrustBar() {
   const t = await getTranslations('trust');
+  const tA11y = await getTranslations('a11y');
 
   return (
-    <section className={styles.bar} aria-label="Cifras de Onilusion">
+    <section className={styles.bar} aria-label={tA11y('stats')}>
       <div className="container">
         <Reveal>
           <div className={styles.grid}>

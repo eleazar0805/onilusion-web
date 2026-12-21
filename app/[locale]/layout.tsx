@@ -47,11 +47,12 @@ export function generateStaticParams() {
 
 export default async function LocaleLayout({
   children,
-  params: { locale },
+  params,
 }: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   if (!routing.locales.includes(locale as (typeof routing.locales)[number])) {
     notFound();
   }
@@ -64,8 +65,8 @@ export default async function LocaleLayout({
     nav: messages.nav,
     cookies: messages.cookies,
     contact: messages.contact,
-    footer: messages.footer,
     mobile_sticky: messages.mobile_sticky,
+    a11y: messages.a11y,
   } as typeof messages;
 
   return (
@@ -75,11 +76,11 @@ export default async function LocaleLayout({
         <JsonLd data={organizationSchema(locale)} />
         <NextIntlClientProvider locale={locale} messages={clientMessages}>
           <a href="#contenido" className="skip-link">
-            {locale === 'en' ? 'Skip to content' : locale === 'fr' ? 'Aller au contenu' : 'Saltar al contenido'}
+            {messages.a11y.skip}
           </a>
           <Header />
-          <main id="contenido">{children}</main>
-          <Footer />
+          <main id="contenido" tabIndex={-1}>{children}</main>
+          <Footer locale={locale} />
           <CookieBanner />
           <MobileStickyActions />
         </NextIntlClientProvider>

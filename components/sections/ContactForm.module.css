@@ -77,3 +77,16 @@
     grid-template-columns: 1fr;
   }
 }
+
+.errorLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 8px;
+}
+
+.errorLinks a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

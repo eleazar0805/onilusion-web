@@ -8,10 +8,11 @@ import styles from './MobileStickyActions.module.css';
 
 export default function MobileStickyActions() {
   const t = useTranslations('mobile_sticky');
+  const tA11y = useTranslations('a11y');
   const locale = useLocale();
 
   return (
-    <div className={styles.stickyBar} role="complementary" aria-label="Acciones rápidas">
+    <div className={styles.stickyBar} role="complementary" aria-label={tA11y('quick_actions')}>
       {/* Botón de Llamar */}
       <a
         href={`tel:${site.phoneIntl}`}

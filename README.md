@@ -2,13 +2,13 @@
 
 Sitio web corporativo de **Onilusion S.A.**, empresa tecnológica española con sede en Madrid y cobertura nacional.
 
-Construido con **Next.js 14**, **next-intl** (ES / EN / FR), **TypeScript** y **CSS Modules**.
+Construido con **Next.js 16**, **next-intl** (ES / EN / FR), **TypeScript** y **CSS Modules**.
 
 ---
 
 ## Requisitos
 
-- Node.js ≥ 18
+- Node.js ≥ 20.9
 - npm ≥ 9
 
 ---
@@ -42,8 +42,11 @@ Crea `.env.local` a partir de `.env.example`:
 | `SMTP_PASS` | Contraseña del correo saliente |
 | `SMTP_FROM` | Remitente (ej. `noreply@onilusion.com`) |
 | `CONTACT_EMAIL` | Receptor de formularios (`info@onilusion.com`) |
+| `TRUST_CLOUDFLARE` | `true` solo si el dominio pasa por el proxy de Cloudflare |
 | `NEXT_PUBLIC_GA_ID` | (Opcional) ID de Google Analytics 4 — solo se carga tras consentimiento |
 | `NEXT_PUBLIC_GTM_ID` | (Opcional) ID de Google Tag Manager — solo se carga tras consentimiento |
+
+> ⚠️ **Sin `SMTP_HOST` en producción el formulario no funciona**: responde 503 y muestra teléfono, WhatsApp y email. Configura las variables SMTP en Vercel antes de publicar.
 
 > ⚠️ **Nunca subas `.env.local` a Git** — está excluido en `.gitignore`.
 
@@ -55,7 +58,9 @@ Crea `.env.local` a partir de `.env.example`:
 npm run dev      # Desarrollo con hot-reload
 npm run build    # Build de producción
 npm run start    # Servir el build
-npm run lint     # ESLint
+npm run lint       # ESLint
+npm run typecheck  # TypeScript
+npm test           # Tests unitarios (Vitest)
 ```
 
 ---
@@ -87,8 +92,8 @@ onilusion-web/
 │   ├── en.json            # Inglés
 │   └── fr.json            # Francés
 ├── public/videos/
-│   ├── hero.mp4           # Vídeo de fondo del hero
-│   └── hero-poster.jpg    # Póster de fallback
+│   ├── hero.webm / .mp4   # Vídeo de fondo del hero (solo escritorio)
+│   └── hero-poster.webp   # Póster (única imagen del hero en móvil)
 └── styles/globals.css     # Design tokens y utilidades
 ```
 

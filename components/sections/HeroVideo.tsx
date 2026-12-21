@@ -4,13 +4,15 @@ import { useEffect, useRef } from 'react';
 import styles from './Hero.module.css';
 
 /**
- * Vídeo de fondo del hero: autoplay silencioso en bucle con póster de fallback.
+ * Vídeo de fondo del hero: decorativo, silencioso y en bucle, con póster.
  *
- * React no serializa el atributo `muted` en el HTML inicial, así que
- * navegadores estrictos (Brave, modos de ahorro en móvil) ven un vídeo
- * "con sonido" y bloquean el autoplay sin reintentarlo. Forzamos muted
- * por JS y reintentamos play(); si aun así se bloquea, queda el póster.
- * Con prefers-reduced-motion el vídeo no se reproduce.
+ * `preload="none"` y sin `autoPlay`: no se descarga nada hasta que decidimos
+ * reproducirlo. En móvil, con ahorro de datos o con prefers-reduced-motion se
+ * queda el póster (son 1,5–2,7 MB que competirían con el contenido).
+ *
+ * React no serializa el atributo `muted` en el HTML inicial, así que los
+ * navegadores estrictos ven un vídeo "con sonido" y bloquean la reproducción:
+ * por eso se fuerza por JS.
  */
 export default function HeroVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -19,43 +21,29 @@ export default function HeroVideo() {
     const video = videoRef.current;
     if (!video) return;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      video.pause();
-      return;
-    }
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const allowed =
+      window.matchMedia('(min-width: 769px)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      !saveData;
+    if (!allowed) return;
 
     video.muted = true;
     video.defaultMuted = true;
-    video.setAttribute('muted', '');
-
-    const tryPlay = () => {
-      if (video.paused) {
-        video.play().catch(() => {
-          /* Autoplay bloqueado por el navegador: se muestra el póster. */
-        });
-      }
-    };
-
-    tryPlay();
-    video.addEventListener('loadeddata', tryPlay);
-    video.addEventListener('canplay', tryPlay);
-
-    return () => {
-      video.removeEventListener('loadeddata', tryPlay);
-      video.removeEventListener('canplay', tryPlay);
-    };
+    video.play().catch(() => {
+      /* Reproducción bloqueada por el navegador: se muestra el póster. */
+    });
   }, []);
 
   return (
     <video
       ref={videoRef}
       className={styles.video}
-      autoPlay
       muted
       loop
       playsInline
-      preload="metadata"
-      poster="/videos/hero-poster.jpg"
+      preload="none"
+      poster="/videos/hero-poster.webp"
       aria-hidden="true"
       tabIndex={-1}
     >

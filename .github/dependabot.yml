@@ -11,7 +11,7 @@ updates:
     labels:
       - dependencias
     # Solo parches y versiones menores: los saltos de versión mayor
-    # (Next 15/16, React 19, zod 4…) rompen el build y deben migrarse
+    # (Next.js, React, zod…) rompen el build y deben migrarse
     # a mano de forma planificada, no automáticamente.
     ignore:
       - dependency-name: '*'

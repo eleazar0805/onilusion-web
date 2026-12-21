@@ -9,7 +9,7 @@ import styles from './Hero.module.css';
 
 export default async function Hero({ locale }: { locale: string }) {
   // El póster es el LCP del hero: precargarlo acelera el primer render visual.
-  preload('/videos/hero-poster.jpg', { as: 'image', fetchPriority: 'high' });
+  preload('/videos/hero-poster.webp', { as: 'image', fetchPriority: 'high' });
   const t = await getTranslations('hero');
 
   const trustItems = [t('trust1'), t('trust2'), t('trust3'), t('trust4')];

@@ -4,20 +4,22 @@ import { site, localeUrl } from './site';
 
 type PageKey = 'home' | 'services' | 'about' | 'contact' | 'faq';
 
-const metaKeys: Record<PageKey, { title: string; desc: string }> = {
-  home: { title: 'meta.home_title', desc: 'meta.home_desc' },
-  services: { title: 'meta.services_title', desc: 'meta.services_desc' },
-  about: { title: 'meta.about_title', desc: 'meta.about_desc' },
-  contact: { title: 'meta.contact_title', desc: 'meta.contact_desc' },
-  faq: { title: 'meta.faq_title', desc: 'meta.faq_desc' },
-};
+const ogLocales: Record<string, string> = { es: 'es_ES', en: 'en_US', fr: 'fr_FR' };
 
-/** Metadata por página con canonical, hreflang, Open Graph y Twitter Cards. */
-export async function buildMetadata(locale: string, page: PageKey, path: string = ''): Promise<Metadata> {
-  const t = await getTranslations({ locale });
-  const title = t(metaKeys[page].title);
-  const description = t(metaKeys[page].desc);
+/** Metadata completa: canonical, hreflang, Open Graph y Twitter Cards. */
+export function pageMetadata({
+  locale,
+  path = '',
+  title,
+  description,
+}: {
+  locale: string;
+  path?: string;
+  title: string;
+  description?: string;
+}): Metadata {
   const canonical = localeUrl(locale, path);
+  const image = { url: localeUrl(locale, '/opengraph-image'), width: 1200, height: 630, alt: title };
 
   return {
     title,
@@ -25,9 +27,7 @@ export async function buildMetadata(locale: string, page: PageKey, path: string 
     alternates: {
       canonical,
       languages: {
-        es: localeUrl('es', path),
-        en: localeUrl('en', path),
-        fr: localeUrl('fr', path),
+        ...Object.fromEntries(site.locales.map((l) => [l, localeUrl(l, path)])),
         'x-default': localeUrl(site.defaultLocale, path),
       },
     },
@@ -37,39 +37,26 @@ export async function buildMetadata(locale: string, page: PageKey, path: string 
       title,
       description,
       url: canonical,
-      locale: locale === 'es' ? 'es_ES' : locale === 'fr' ? 'fr_FR' : 'en_US',
-      images: [
-        {
-          url: `${site.url}/opengraph-image.png`,
-          width: 1200,
-          height: 630,
-          alt: title,
-        },
-      ],
+      locale: ogLocales[locale] ?? ogLocales.es,
+      images: [image],
     },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [`${site.url}/opengraph-image.png`],
-    },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
   };
 }
 
-/** Metadata simple para páginas legales (título propio, sin OG específico). */
+/** Metadata de las páginas con textos en `meta.*`. */
+export async function buildMetadata(locale: string, page: PageKey, path: string = ''): Promise<Metadata> {
+  const t = await getTranslations({ locale, namespace: 'meta' });
+  return pageMetadata({ locale, path, title: t(`${page}_title`), description: t(`${page}_desc`) });
+}
+
+/** Metadata de las páginas legales. */
 export function legalMetadata(locale: string, title: string, path: string, description?: string): Metadata {
-  return {
-    title: `${title} | ${site.name}`,
-    ...(description ? { description } : {}),
-    alternates: {
-      canonical: localeUrl(locale, path),
-      languages: {
-        es: localeUrl('es', path),
-        en: localeUrl('en', path),
-        fr: localeUrl('fr', path),
-        'x-default': localeUrl(site.defaultLocale, path),
-      },
-    },
-    robots: { index: true, follow: true },
-  };
+  return pageMetadata({ locale, path, title: `${title} | ${site.name}`, description });
+}
+
+/** Título de la 404: sin él, la pestaña y los lectores de pantalla muestran la URL. */
+export async function notFoundMetadata(locale: string): Promise<Metadata> {
+  const t = await getTranslations({ locale, namespace: 'notfound' });
+  return { title: `${t('title')} | ${site.name}`, robots: { index: false } };
 }

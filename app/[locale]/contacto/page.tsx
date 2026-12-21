@@ -10,13 +10,15 @@ import PageHero from '@/components/sections/PageHero';
 import ContactForm from '@/components/sections/ContactForm';
 import styles from './contacto.module.css';
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
   return buildMetadata(locale, 'contact', paths.contact);
 }
 
-export default async function ContactPage({ params: { locale } }: Props) {
+export default async function ContactPage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('contact');
   const tNav = await getTranslations('nav');

@@ -340,8 +340,11 @@
         "email": "Enter a valid email address.",
         "service": "Select a type of service.",
         "message": "Tell us about your case (at least 10 characters).",
-        "privacy": "You must accept the privacy policy."
-      }
+        "privacy": "You must accept the privacy policy.",
+        "phone": "Enter a valid phone number (digits, spaces and + ( ) - . only)."
+      },
+      "error_rate": "You have sent several requests in a row. Please wait a few minutes or call us.",
+      "error_unavailable": "We cannot receive requests through this form right now. Your message was not sent: please contact us by phone, WhatsApp or email."
     }
   },
   "footer": {
@@ -365,7 +368,8 @@
       "cookie_prefs": "Cookie preferences"
     },
     "linkedin": "LinkedIn",
-    "copyright": "© 2001–2026 Onilusion S.A. All rights reserved."
+    "copyright": "© 2001–2026 Onilusion S.A. All rights reserved.",
+    "sectors_title": "Sectors"
   },
   "cookies": {
     "title": "We use cookies",
@@ -380,7 +384,8 @@
     "pref_analytics_title": "Analytics Cookies",
     "pref_analytics_desc": "Allow us to measure traffic and analyze traffic sources anonymously to optimize the website.",
     "pref_marketing_title": "Personalization Cookies",
-    "pref_marketing_desc": "Used to deliver relevant content and advertising based on your interests."
+    "pref_marketing_desc": "Used to deliver relevant content and advertising based on your interests.",
+    "always_active": "Always active"
   },
   "pages": {
     "services": {
@@ -783,7 +788,8 @@
       "card2_text": "We look after data confidentiality, backups and the requirements demanded by current regulations.",
       "cta_title": "Want to optimise your business technology?",
       "cta_text": "Tailored IT support plans, with on-site response in Madrid and remote support across Spain.",
-      "back": "See all sectors"
+      "back": "See all sectors",
+      "services_title": "Recommended services for your sector"
     }
   },
   "meta": {
@@ -796,7 +802,8 @@
     "contact_title": "Contact — Request technology consultation | Onilusion S.A.",
     "contact_desc": "Contact Onilusion S.A. in Madrid. Request IT consultation with no commitment. Phone: 914 009 634. Email: info@onilusion.com.",
     "faq_title": "FAQ about IT services | Onilusion S.A.",
-    "faq_desc": "Answers to common questions about IT maintenance, cybersecurity, software development and technology infrastructure for SMEs."
+    "faq_desc": "Answers to common questions about IT maintenance, cybersecurity, software development and technology infrastructure for SMEs.",
+    "legal_desc": "Legal notice of Onilusion S.A.: company details, website terms of use, intellectual property and applicable law."
   },
   "notfound": {
     "title": "Page not found",
@@ -838,5 +845,22 @@
     "call": "Call",
     "whatsapp": "WhatsApp",
     "contact": "Consult"
+  },
+  "a11y": {
+    "main_nav": "Main navigation",
+    "mobile_nav": "Mobile menu",
+    "home_link": "Onilusion — Home",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu",
+    "language": "Language",
+    "phone": "Phone",
+    "linkedin": "Onilusion on LinkedIn",
+    "stats": "Onilusion in figures",
+    "quick_actions": "Quick actions",
+    "skip": "Skip to content"
+  },
+  "og": {
+    "tagline": "Technology solutions",
+    "services": "IT Consulting · Cybersecurity · Cloud · Development"
   }
 }

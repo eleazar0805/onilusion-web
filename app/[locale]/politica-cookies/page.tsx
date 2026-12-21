@@ -4,14 +4,16 @@ import { legalMetadata } from '@/lib/seo';
 import { paths } from '@/lib/site';
 import LegalPage from '@/components/sections/LegalPage';
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'pages.cookies' });
   return legalMetadata(locale, t('title'), paths.cookies, t('subtitle'));
 }
 
-export default async function CookiesPage({ params: { locale } }: Props) {
+export default async function CookiesPage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('pages.cookies');
   const sections = (await getTranslations()).raw('pages.cookies.sections') as {

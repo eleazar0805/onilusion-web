@@ -20,7 +20,7 @@ export function organizationSchema(locale: string) {
         name: site.name,
         alternateName: site.brand,
         url: site.url,
-        logo: `${site.url}/${site.defaultLocale}/opengraph-image`,
+        logo: `${site.url}/icon.svg`,
         email: site.email,
         telephone: site.phoneIntl,
         foundingDate: site.foundingDate,
@@ -45,18 +45,7 @@ export function organizationSchema(locale: string) {
         email: site.email,
         address: orgAddress,
         areaServed: { '@type': 'Country', name: 'España' },
-        priceRange: '$$',
-        geo: {
-          '@type': 'GeoCoordinates',
-          latitude: 40.40723,
-          longitude: -3.66986,
-        },
-        openingHoursSpecification: {
-          '@type': 'OpeningHoursSpecification',
-          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-          opens: '08:30',
-          closes: '18:30',
-        },
+        // Sin horario, coordenadas ni rango de precios: no están confirmados y Google los mostraría.
         sameAs: ['https://www.linkedin.com/company/onilusion'],
         hasMap: 'https://maps.google.com/?q=Calle+Doctor+Esquerdo,+105,+28007+Madrid',
         knowsAbout: [
@@ -81,9 +70,8 @@ export function servicesSchema(locale: string, services: { title: string; desc: 
     '@type': 'OfferCatalog',
     name: 'Servicios tecnológicos Onilusion',
     url: localeUrl(locale, paths.services),
-    itemListElement: services.map((s, i) => ({
+    itemListElement: services.map((s) => ({
       '@type': 'Offer',
-      position: i + 1,
       itemOffered: {
         '@type': 'Service',
         name: s.title,

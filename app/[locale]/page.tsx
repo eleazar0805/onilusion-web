@@ -13,13 +13,15 @@ import Partners from '@/components/sections/Partners';
 import Faq from '@/components/sections/Faq';
 import CtaBanner from '@/components/sections/CtaBanner';
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
   return buildMetadata(locale, 'home');
 }
 
-export default function HomePage({ params: { locale } }: Props) {
+export default async function HomePage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
 
   return (

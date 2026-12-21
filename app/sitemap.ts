@@ -30,7 +30,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return pageEntries.flatMap((entry) =>
     site.locales.map((locale) => ({
       url: localeUrl(locale, entry.path),
-      lastModified: new Date(),
       changeFrequency: entry.changeFrequency,
       priority: entry.priority,
       alternates: {

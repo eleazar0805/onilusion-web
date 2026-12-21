@@ -1,54 +1,48 @@
 'use client';
 
-import { createElement, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 type RevealProps = {
   children: ReactNode;
   delay?: number;
   className?: string;
-  as?: keyof JSX.IntrinsicElements;
+  as?: 'div' | 'li';
 };
 
 /**
- * Aparición progresiva al entrar en viewport.
- * Respeta prefers-reduced-motion (muestra el contenido sin animación).
+ * Aparición progresiva al entrar en viewport. Sin JavaScript o con
+ * prefers-reduced-motion el contenido se ve siempre (ver .reveal en globals.css).
  */
 export default function Reveal({ children, delay = 0, className = '', as: Tag = 'div' }: RevealProps) {
-  const ref = useRef<HTMLElement | null>(null);
-  const [visible, setVisible] = useState(false);
+  const ref = useRef<HTMLDivElement & HTMLLIElement>(null);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setVisible(true);
-      return;
-    }
-
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            observer.disconnect();
-          }
-        });
+        if (entries.some((entry) => entry.isIntersecting)) {
+          el.classList.add('reveal--visible');
+          observer.disconnect();
+        }
       },
-      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
+      // Umbral mínimo: con un porcentaje, un bloque más alto que la pantalla
+      // del móvil podría no llegar nunca a mostrarse.
+      { threshold: 0, rootMargin: '0px 0px -60px 0px' }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  return createElement(
-    Tag,
-    {
-      ref,
-      className: `reveal ${visible ? 'reveal--visible' : ''} ${className}`,
-      style: delay ? { transitionDelay: `${delay}ms` } : undefined,
-    },
-    children
+  return (
+    <Tag
+      ref={ref}
+      className={`reveal ${className}`.trim()}
+      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+    >
+      {children}
+    </Tag>
   );
 }

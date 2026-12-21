@@ -2,21 +2,10 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import Icon from '@/components/ui/Icon';
 import Reveal from '@/components/ui/Reveal';
+import { sectorItemSlugs } from '@/lib/site';
 import styles from './Sectors.module.css';
 
 const sectorIcons = ['building', 'users', 'target', 'star', 'building', 'monitor', 'handshake', 'lightbulb', 'star'];
-
-const sectorSlugs = [
-  'centros-educativos',
-  'despachos-abogados',
-  'agencias',
-  'restaurantes',
-  'hoteles',
-  'comercios',
-  'pymes', // oficinas
-  'pymes', // empresas de servicios
-  'pymes'  // pymes
-];
 
 export default async function Sectors({ locale = 'es' }: { locale?: string }) {
   const t = await getTranslations('sectors');
@@ -34,7 +23,7 @@ export default async function Sectors({ locale = 'es' }: { locale?: string }) {
 
         <div className={styles.grid}>
           {items.map((sector, i) => {
-            const slug = sectorSlugs[i] || 'pymes';
+            const slug = sectorItemSlugs[i] ?? 'pymes';
             return (
               <Reveal key={sector} delay={(i % 4) * 70}>
                 <Link href={`/${locale}/sectores/${slug}`} className={styles.chip}>
