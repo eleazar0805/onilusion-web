@@ -2,14 +2,14 @@
 
 Sitio web corporativo de **Onilusion S.A.**, empresa tecnológica española con sede en Madrid y cobertura nacional.
 
-Construido con **Next.js 14**, **next-intl** (ES / EN / FR), **TypeScript** y **CSS Modules**.
+Construido con **Next.js 16**, **next-intl** (ES / EN / FR), **TypeScript** y **CSS Modules**.
 
 ---
 
 ## Requisitos
 
-- Node.js ≥ 18
-- npm ≥ 9
+- Node.js ≥ 20.9
+- npm ≥ 10
 
 ---
 
@@ -36,14 +36,16 @@ Crea `.env.local` a partir de `.env.example`:
 
 | Variable | Descripción |
 |---|---|
-| `SMTP_HOST` | Servidor SMTP para el formulario de contacto |
-| `SMTP_PORT` | Puerto SMTP (ej. 587) |
-| `SMTP_USER` | Usuario del correo saliente |
-| `SMTP_PASS` | Contraseña del correo saliente |
-| `SMTP_FROM` | Remitente (ej. `noreply@onilusion.com`) |
-| `CONTACT_EMAIL` | Receptor de formularios (`info@onilusion.com`) |
-| `NEXT_PUBLIC_GA_ID` | (Opcional) ID de Google Analytics 4 — solo se carga tras consentimiento |
-| `NEXT_PUBLIC_GTM_ID` | (Opcional) ID de Google Tag Manager — solo se carga tras consentimiento |
+| `CONTACT_EMAIL`, `CONTACT_FROM` | Receptor y remitente de los avisos del formulario |
+| `RESEND_API_KEY` | Envío por Resend (tiene prioridad sobre SMTP) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | Envío por SMTP |
+| `CONTACT_WEBHOOK_URL`, `CONTACT_WEBHOOK_SECRET` | Copia firmada de cada solicitud a un CRM, n8n, Make o Zapier |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Antispam Cloudflare Turnstile (configurar las dos) |
+| `NEXT_PUBLIC_BOOKING_URL` | Enlace a la agenda online |
+| `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GTM_ID` | Analítica; solo se carga tras el consentimiento |
+
+**El formulario necesita al menos un canal** (Resend, SMTP o webhook). Sin ninguno devuelve un error visible en lugar de perder la solicitud.
+Las variables `NEXT_PUBLIC_*` se incorporan al compilar: tras cambiarlas hay que volver a desplegar.
 
 > ⚠️ **Nunca subas `.env.local` a Git** — está excluido en `.gitignore`.
 
@@ -56,6 +58,7 @@ npm run dev      # Desarrollo con hot-reload
 npm run build    # Build de producción
 npm run start    # Servir el build
 npm run lint     # ESLint
+npm run typecheck # TypeScript
 ```
 
 ---

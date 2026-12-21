@@ -2,46 +2,85 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
+const isDev = process.env.NODE_ENV === 'development';
+const hasGoogleTags = Boolean(process.env.NEXT_PUBLIC_GA_ID || process.env.NEXT_PUBLIC_GTM_ID);
+const hasTurnstile = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+
+const TURNSTILE = 'https://challenges.cloudflare.com';
+
+/* Cada origen externo se permite solo si su integración está configurada. */
+const csp = {
+  'default-src': ["'self'"],
+  // Next.js necesita inline para la hidratación de páginas estáticas.
+  // 'unsafe-eval' solo en desarrollo.
+  'script-src': [
+    "'self'",
+    "'unsafe-inline'",
+    isDev && "'unsafe-eval'",
+    hasGoogleTags && 'https://www.googletagmanager.com',
+    hasTurnstile && TURNSTILE,
+  ],
+  'style-src': ["'self'", "'unsafe-inline'"],
+  'img-src': [
+    "'self'",
+    'data:',
+    'blob:',
+    hasGoogleTags && 'https://www.googletagmanager.com https://*.google-analytics.com',
+  ],
+  'media-src': ["'self'"],
+  'font-src': ["'self'"],
+  'connect-src': [
+    "'self'",
+    hasGoogleTags &&
+      'https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com',
+  ],
+  // Google Maps: solo se carga cuando el visitante pulsa «Cargar el mapa».
+  'frame-src': ['https://www.google.com', hasTurnstile && TURNSTILE],
+  'object-src': ["'none'"],
+  'frame-ancestors': ["'none'"],
+  'base-uri': ["'self'"],
+  'form-action': ["'self'"],
+};
+
+const securityHeaders = [
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  {
+    key: 'Permissions-Policy',
+    value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  },
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
+  {
+    key: 'Content-Security-Policy',
+    value: Object.entries(csp)
+      .map(([directive, sources]) => `${directive} ${sources.filter(Boolean).join(' ')}`)
+      .join('; '),
+  },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   // Sin source maps en producción (por defecto en Next, explícito aquí).
   productionBrowserSourceMaps: false,
-  images: {
-    formats: ['image/avif', 'image/webp'],
+  // La web no usa next/image: se desactiva el optimizador (/_next/image)
+  // para no exponer un endpoint que nadie necesita.
+  images: { unoptimized: true },
+  // URLs del WordPress anterior con equivalente en esta web.
+  async redirects() {
+    const equipment = '/es/servicios/equipamiento-tecnologico';
+    return [
+      ...['/home', '/inicioresp'].map((source) => ({ source, destination: '/es', permanent: true })),
+      { source: '/project/:slug*', destination: equipment, permanent: true },
+    ];
   },
   async headers() {
     return [
-      {
-        source: '/(.*)',
-        headers: [
-          { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-          {
-            key: 'Strict-Transport-Security',
-            value: 'max-age=63072000; includeSubDomains; preload',
-          },
-          {
-            key: 'Content-Security-Policy',
-            value: [
-              "default-src 'self'",
-              // Next.js necesita inline para sus scripts de hidratación y JSON-LD.
-              // 'unsafe-eval' solo en desarrollo (source maps del dev server).
-              // googletagmanager: GA4/GTM (solo se cargan tras consentimiento).
-              `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
-              "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com",
-              "media-src 'self'",
-              "font-src 'self'",
-              "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
-              "frame-ancestors 'none'",
-              "base-uri 'self'",
-              "form-action 'self'",
-            ].join('; '),
-          },
-        ],
-      },
+      { source: '/(.*)', headers: securityHeaders },
+      { source: '/api/(.*)', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     ];
   },
 };

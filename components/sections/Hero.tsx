@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Icon from '@/components/ui/Icon';
 import { paths } from '@/lib/site';
 import HeroVideo from './HeroVideo';
+import MotionToggle from '@/components/ui/MotionToggle';
 import HeroFade from './HeroFade';
 import styles from './Hero.module.css';
 
@@ -54,6 +55,7 @@ export default async function Hero({ locale }: { locale: string }) {
         </HeroFade>
       </div>
 
+      <MotionToggle />
       <div className={styles.bottomFade} aria-hidden="true" />
     </section>
   );

@@ -4,7 +4,8 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Link from 'next/link';
 import { routing } from '@/i18n/routing';
 import { site, paths, localeUrl, serviceSlugs, slugToServiceId, servicePath } from '@/lib/site';
-import { breadcrumbSchema, faqSchema } from '@/lib/schema';
+import { areaServed, breadcrumbSchema, faqSchema } from '@/lib/schema';
+import { ogImage } from '@/lib/seo';
 import JsonLd from '@/components/ui/JsonLd';
 import Icon from '@/components/ui/Icon';
 import Reveal from '@/components/ui/Reveal';
@@ -13,7 +14,7 @@ import FaqAccordion from '@/components/sections/FaqAccordion';
 import CtaBanner from '@/components/sections/CtaBanner';
 import styles from './servicio.module.css';
 
-type Props = { params: { locale: string; slug: string } };
+type Props = { params: Promise<{ locale: string; slug: string }> };
 
 type Category = {
   id: string;
@@ -55,7 +56,8 @@ async function getCategory(locale: string, slug: string): Promise<Category | und
   return categories.find((c) => c.id === id);
 }
 
-export async function generateMetadata({ params: { locale, slug } }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, slug } = await params;
   const category = await getCategory(locale, slug);
   if (!category?.landing) return {};
   const path = `${paths.services}/${slug}`;
@@ -78,16 +80,19 @@ export async function generateMetadata({ params: { locale, slug } }: Props): Pro
       description: category.landing.meta_desc,
       url: localeUrl(locale, path),
       locale: locale === 'es' ? 'es_ES' : locale === 'fr' ? 'fr_FR' : 'en_US',
+      images: [{ url: ogImage(locale), width: 1200, height: 630, alt: category.landing.meta_title }],
     },
     twitter: {
       card: 'summary_large_image',
       title: category.landing.meta_title,
       description: category.landing.meta_desc,
+      images: [ogImage(locale)],
     },
   };
 }
 
-export default async function ServiceLandingPage({ params: { locale, slug } }: Props) {
+export default async function ServiceLandingPage({ params }: Props) {
+  const { locale, slug } = await params;
   setRequestLocale(locale);
   const category = await getCategory(locale, slug);
   if (!category?.landing) notFound();
@@ -104,7 +109,7 @@ export default async function ServiceLandingPage({ params: { locale, slug } }: P
     description: landing.meta_desc,
     url: localeUrl(locale, `${paths.services}/${slug}`),
     provider: { '@id': `${site.url}/#organization` },
-    areaServed: { '@type': 'Country', name: 'España' },
+    areaServed,
     serviceType: category.title,
   };
 

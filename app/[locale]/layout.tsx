@@ -47,11 +47,12 @@ export function generateStaticParams() {
 
 export default async function LocaleLayout({
   children,
-  params: { locale },
+  params,
 }: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   if (!routing.locales.includes(locale as (typeof routing.locales)[number])) {
     notFound();
   }
@@ -66,11 +67,17 @@ export default async function LocaleLayout({
     contact: messages.contact,
     footer: messages.footer,
     mobile_sticky: messages.mobile_sticky,
-  } as typeof messages;
+    hero: { pause: messages.hero.pause, play: messages.hero.play },
+    error: messages.error,
+  } as unknown as typeof messages;
 
   return (
     <html lang={locale} className={`${sora.variable} ${inter.variable}`}>
       <body>
+        {/* Sin JavaScript, el contenido animado debe seguir siendo visible */}
+        <noscript>
+          <style>{'.reveal{opacity:1!important;transform:none!important}'}</style>
+        </noscript>
         <GoogleTracking />
         <JsonLd data={organizationSchema(locale)} />
         <NextIntlClientProvider locale={locale} messages={clientMessages}>
@@ -78,7 +85,7 @@ export default async function LocaleLayout({
             {locale === 'en' ? 'Skip to content' : locale === 'fr' ? 'Aller au contenu' : 'Saltar al contenido'}
           </a>
           <Header />
-          <main id="contenido">{children}</main>
+          <main id="contenido" tabIndex={-1}>{children}</main>
           <Footer />
           <CookieBanner />
           <MobileStickyActions />

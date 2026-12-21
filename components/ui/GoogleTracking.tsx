@@ -1,101 +1,103 @@
 'use client';
 
 import Script from 'next/script';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { CONSENT_EVENT, gaId, gtmId, hasOptionalCookies, readConsent, type ConsentPrefs } from '@/lib/consent';
+import { track } from '@/lib/analytics';
 
-const gaId = process.env.NEXT_PUBLIC_GA_ID;
-const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
+function consentState(prefs: ConsentPrefs) {
+  const marketing = prefs.marketing ? 'granted' : 'denied';
+  return {
+    analytics_storage: prefs.analytics ? 'granted' : 'denied',
+    ad_storage: marketing,
+    ad_user_data: marketing,
+    ad_personalization: marketing,
+  };
+}
 
-export default function GoogleTracking() {
-  useEffect(() => {
-    // Restaurar consentimiento guardado en localStorage en el primer renderizado
-    const savedPrefs = localStorage.getItem('onilusion_cookie_prefs');
-    if (savedPrefs) {
-      try {
-        const parsed = JSON.parse(savedPrefs);
-        window.gtag?.('consent', 'update', {
-          analytics_storage: parsed.analytics ? 'granted' : 'denied',
-          ad_storage: parsed.marketing ? 'granted' : 'denied',
-          ad_user_data: parsed.marketing ? 'granted' : 'denied',
-          ad_personalization: parsed.marketing ? 'granted' : 'denied',
-        });
-      } catch {
-        // Ignorar fallos de parsing
-      }
+function deleteGoogleCookies() {
+  const host = window.location.hostname.replace(/^www\./, '');
+  for (const cookie of document.cookie.split(';')) {
+    const name = cookie.split('=')[0].trim();
+    if (!/^_(ga|gid|gat|gcl)/.test(name)) continue;
+    for (const domain of ['', `; domain=${host}`, `; domain=.${host}`]) {
+      document.cookie = `${name}=; Max-Age=0; path=/${domain}`;
     }
+  }
+}
+
+/**
+ * GA4 / GTM. No se descarga nada de Google hasta que el visitante lo acepta;
+ * al retirar el consentimiento se deniega y se borran sus cookies.
+ */
+export default function GoogleTracking() {
+  const [load, setLoad] = useState(false);
+
+  useEffect(() => {
+    if (!hasOptionalCookies) return;
+
+    const apply = (prefs: ConsentPrefs | null) => {
+      const accepted = Boolean(prefs && (prefs.analytics || prefs.marketing));
+      if (prefs && accepted) {
+        const first = !window.gtag;
+        if (first) {
+          window.dataLayer = window.dataLayer ?? [];
+          // gtag exige el objeto `arguments`, no un array.
+          window.gtag = function gtag() {
+             
+            window.dataLayer!.push(arguments);
+          };
+        }
+        window.gtag!('consent', first ? 'default' : 'update', consentState(prefs));
+        if (first) {
+          window.gtag!('js', new Date());
+          if (gaId) window.gtag!('config', gaId);
+        }
+        setLoad(true);
+      } else {
+        window.gtag?.('consent', 'update', consentState({ analytics: false, marketing: false }));
+      }
+      if (!prefs?.analytics) deleteGoogleCookies();
+    };
+
+    apply(readConsent());
+    const onConsent = (e: Event) => apply((e as CustomEvent<ConsentPrefs>).detail);
+    window.addEventListener(CONSENT_EVENT, onConsent);
+    return () => window.removeEventListener(CONSENT_EVENT, onConsent);
   }, []);
+
+  // Conversiones por contacto directo: teléfono, WhatsApp y email.
+  useEffect(() => {
+    if (!hasOptionalCookies) return;
+    const onClick = (e: MouseEvent) => {
+      const href = (e.target as Element | null)?.closest?.('a')?.getAttribute('href') ?? '';
+      const method = href.startsWith('tel:')
+        ? 'phone'
+        : href.startsWith('https://wa.me/')
+          ? 'whatsapp'
+          : href.startsWith('mailto:')
+            ? 'email'
+            : null;
+      if (method) track('contact_click', { method, page_path: window.location.pathname });
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
+
+  if (!load) return null;
 
   return (
     <>
-      {/* 1. Inicialización por defecto de Consent Mode v2 */}
-      <Script
-        id="google-consent-mode"
-        strategy="beforeInteractive"
-        dangerouslySetInnerHTML={{
-          __html: `
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){window.dataLayer.push(arguments);}
-            
-            // Establecer denegado por defecto en la carga inicial (RGPD estricto)
-            gtag('consent', 'default', {
-              'ad_storage': 'denied',
-              'analytics_storage': 'denied',
-              'ad_user_data': 'denied',
-              'ad_personalization': 'denied',
-              'wait_for_update': 500
-            });
-            
-            // Configurar dataLayer para GTM
-            gtag('js', new Date());
-          `,
-        }}
-      />
-
-      {/* 2. Inyección de Google Analytics 4 (GA4) */}
-      {gaId && (
-        <>
-          <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-            strategy="afterInteractive"
-          />
-          <Script
-            id="google-analytics-init"
-            strategy="afterInteractive"
-            dangerouslySetInnerHTML={{
-              __html: `
-                gtag('config', '${gaId}', {
-                  page_path: window.location.pathname,
-                });
-              `,
-            }}
-          />
-        </>
-      )}
-
-      {/* 3. Inyección de Google Tag Manager (GTM) */}
+      {gaId && <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />}
       {gtmId && (
         <Script
-          id="google-tag-manager-init"
+          src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}
           strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-              new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-              j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-              'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-              })(window,document,'script','dataLayer','${gtmId}');
-            `,
+          onReady={() => {
+            window.dataLayer?.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
           }}
         />
       )}
     </>
   );
-}
-
-// Extender la interfaz del objeto window global de TypeScript
-declare global {
-  interface Window {
-    dataLayer?: any[];
-    gtag?: (...args: any[]) => void;
-  }
 }

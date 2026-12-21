@@ -2,21 +2,24 @@
 
 import { useTranslations, useLocale } from 'next-intl';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import Logo from '@/components/ui/Logo';
 import Icon from '@/components/ui/Icon';
-import { site } from '@/lib/site';
+import { site, servicePath, whatsappUrl } from '@/lib/site';
 import styles from './Footer.module.css';
 
 export default function Footer() {
   const t = useTranslations();
   const locale = useLocale();
+  // Cambia de idioma conservando la página actual (igual que el header).
+  const rest = usePathname().replace(/^\/(es|en|fr)(?=\/|$)/, '');
 
   return (
     <footer className={styles.footer}>
       <div className="container">
         <div className={styles.top}>
           <div className={styles.brand}>
-            <Link href={`/${locale}`} className={styles.logo} aria-label="Onilusion — Inicio">
+            <Link href={`/${locale}`} className={styles.logo} aria-label={`Onilusion — ${t('nav.home')}`}>
               <Logo />
             </Link>
             <p className={styles.desc}>{t('footer.description')}</p>
@@ -26,7 +29,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.socialLink}
-                aria-label="Onilusion en LinkedIn"
+                aria-label="Onilusion · LinkedIn"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z" />
@@ -49,7 +52,7 @@ export default function Footer() {
                 {site.phone}
               </a>
               <a
-                href={`https://wa.me/${site.whatsappIntl}`}
+                href={whatsappUrl(locale)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.contactItem}
@@ -69,10 +72,10 @@ export default function Footer() {
               <h3 className={styles.columnTitle}>{t('footer.services_title')}</h3>
               <ul className={styles.columnLinks}>
                 <li><Link href={`/${locale}/servicios`}>{t('footer.links.services')}</Link></li>
-                <li><Link href={`/${locale}/servicios#ciberseguridad`}>{t('footer.links.cybersecurity')}</Link></li>
-                <li><Link href={`/${locale}/servicios#infraestructura`}>{t('footer.links.maintenance')}</Link></li>
-                <li><Link href={`/${locale}/servicios#consultoria`}>{t('footer.links.consulting')}</Link></li>
-                <li><Link href={`/${locale}/servicios#desarrollo`}>{t('footer.links.development')}</Link></li>
+                <li><Link href={`/${locale}${servicePath('ciberseguridad')}`}>{t('footer.links.cybersecurity')}</Link></li>
+                <li><Link href={`/${locale}${servicePath('infraestructura')}`}>{t('footer.links.maintenance')}</Link></li>
+                <li><Link href={`/${locale}${servicePath('consultoria')}`}>{t('footer.links.consulting')}</Link></li>
+                <li><Link href={`/${locale}${servicePath('desarrollo')}`}>{t('footer.links.development')}</Link></li>
               </ul>
             </div>
 
@@ -105,13 +108,15 @@ export default function Footer() {
         </div>
 
         <div className={styles.bottom}>
-          <p className={styles.copyright}>{t('footer.copyright')}</p>
+          <p className={styles.copyright} suppressHydrationWarning>
+            {t('footer.copyright', { year: String(new Date().getFullYear()) })}
+          </p>
           <div className={styles.langSwitch}>
-            <Link href="/es" className={locale === 'es' ? styles.langActive : styles.lang}>ES</Link>
+            <Link href={`/es${rest}`} hrefLang="es" className={locale === 'es' ? styles.langActive : styles.lang}>ES</Link>
             <span className={styles.langSep}>·</span>
-            <Link href="/en" className={locale === 'en' ? styles.langActive : styles.lang}>EN</Link>
+            <Link href={`/en${rest}`} hrefLang="en" className={locale === 'en' ? styles.langActive : styles.lang}>EN</Link>
             <span className={styles.langSep}>·</span>
-            <Link href="/fr" className={locale === 'fr' ? styles.langActive : styles.lang}>FR</Link>
+            <Link href={`/fr${rest}`} hrefLang="fr" className={locale === 'fr' ? styles.langActive : styles.lang}>FR</Link>
           </div>
         </div>
       </div>

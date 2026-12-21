@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import Logo from '@/components/ui/Logo';
 import Icon from '@/components/ui/Icon';
-import { site, paths } from '@/lib/site';
+import { site, paths, whatsappUrl } from '@/lib/site';
 import styles from './Header.module.css';
 
 export default function Header() {
@@ -18,6 +18,7 @@ export default function Header() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll(); // la página puede cargar ya desplazada (anclas, recarga)
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -59,7 +60,8 @@ export default function Header() {
           <Link
             href={switchLocale(l)}
             className={locale === l ? styles.langActive : styles.lang}
-            lang={l}
+            hrefLang={l}
+            onClick={() => setMenuOpen(false)}
             aria-current={locale === l ? 'true' : undefined}
           >
             {l.toUpperCase()}
@@ -73,8 +75,8 @@ export default function Header() {
     <>
       <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`} role="banner">
         <div className="container">
-          <nav className={styles.nav} aria-label="Navegación principal">
-            <Link href={`/${locale}`} className={styles.logo} aria-label="Onilusion — Inicio">
+          <nav className={styles.nav} aria-label={t('nav.a11y.main')}>
+            <Link href={`/${locale}`} className={styles.logo} aria-label={`Onilusion — ${t('nav.home')}`}>
               <Logo />
             </Link>
 
@@ -88,12 +90,12 @@ export default function Header() {
             </ul>
 
             <div className={styles.actions}>
-              <a href={`tel:${site.phoneIntl}`} className={styles.phone} aria-label={`Teléfono ${site.phone}`}>
+              <a href={`tel:${site.phoneIntl}`} className={styles.phone} aria-label={`${t('contact.phone_label')} ${site.phone}`}>
                 <Icon name="phone" size={15} />
                 <span>{site.phone}</span>
               </a>
               <a
-                href={`https://wa.me/${site.whatsappIntl}`}
+                href={whatsappUrl(locale)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.whatsapp}
@@ -102,7 +104,7 @@ export default function Header() {
                 <Icon name="whatsapp" size={17} />
               </a>
 
-              <div className={styles.langSwitch} aria-label="Selector de idioma">
+              <div className={styles.langSwitch} role="group" aria-label={t('nav.a11y.language')}>
                 {langSwitch}
               </div>
 
@@ -113,7 +115,7 @@ export default function Header() {
               <button
                 className={styles.hamburger}
                 onClick={() => setMenuOpen(!menuOpen)}
-                aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+                aria-label={menuOpen ? t('nav.a11y.close') : t('nav.a11y.open')}
                 aria-expanded={menuOpen}
                 aria-controls="mobile-menu"
               >
@@ -132,9 +134,9 @@ export default function Header() {
       <div
         id="mobile-menu"
         className={`${styles.mobileMenu} ${menuOpen ? styles.mobileMenuOpen : ''}`}
-        aria-hidden={!menuOpen}
+        inert={!menuOpen}
       >
-        <nav className={styles.mobileMenuInner} aria-label="Menú móvil">
+        <nav className={styles.mobileMenuInner} aria-label={t('nav.a11y.mobile')}>
           <ul role="list">
             {navLinks.map((link) => (
               <li key={link.href}>
@@ -142,7 +144,6 @@ export default function Header() {
                   href={link.href}
                   className={styles.mobileLink}
                   onClick={() => setMenuOpen(false)}
-                  tabIndex={menuOpen ? 0 : -1}
                 >
                   {link.label}
                 </Link>
@@ -151,16 +152,15 @@ export default function Header() {
           </ul>
 
           <div className={styles.mobileContact}>
-            <a href={`tel:${site.phoneIntl}`} className={styles.mobileChannel} tabIndex={menuOpen ? 0 : -1}>
+            <a href={`tel:${site.phoneIntl}`} className={styles.mobileChannel}>
               <Icon name="phone" size={17} />
               {site.phone}
             </a>
             <a
-              href={`https://wa.me/${site.whatsappIntl}`}
+              href={whatsappUrl(locale)}
               target="_blank"
               rel="noopener noreferrer"
               className={styles.mobileChannel}
-              tabIndex={menuOpen ? 0 : -1}
             >
               <Icon name="whatsapp" size={17} />
               {site.whatsapp}
@@ -173,7 +173,6 @@ export default function Header() {
             href={`/${locale}${paths.contact}`}
             className="btn btn--primary"
             onClick={() => setMenuOpen(false)}
-            tabIndex={menuOpen ? 0 : -1}
           >
             {t('nav.cta')}
           </Link>

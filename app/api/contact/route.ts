@@ -1,103 +1,94 @@
 import { NextRequest, NextResponse } from 'next/server';
-import nodemailer from 'nodemailer';
 import { contactSchema } from '@/lib/contact-schema';
-import { site } from '@/lib/site';
+import { deliverLead } from '@/lib/contact-delivery';
+import { createRateLimiter } from '@/lib/rate-limit';
+import { turnstileEnabled, verifyTurnstile } from '@/lib/turnstile';
 
 export const runtime = 'nodejs';
+export const maxDuration = 30;
 
-/* Rate limit sencillo en memoria: 5 envíos por IP cada 15 minutos.
-   Para producción tras Cloudflare, complementarlo con reglas WAF. */
-const WINDOW_MS = 15 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-const hits = new Map<string, { count: number; start: number }>();
+const MAX_BODY_BYTES = 32 * 1024;
+const isLimited = createRateLimiter(5, 15 * 60 * 1000);
 
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const entry = hits.get(ip);
-  if (!entry || now - entry.start > WINDOW_MS) {
-    hits.set(ip, { count: 1, start: now });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > MAX_PER_WINDOW;
+function fail(error: string, status: number) {
+  return NextResponse.json({ ok: false, error }, { status });
 }
 
-/** Neutraliza saltos de línea en campos de cabecera para evitar header injection. */
-function singleLine(value: string): string {
-  return value.replace(/[\r\n]+/g, ' ').trim();
+/** Solo se aceptan envíos desde la propia web (evita CSRF y uso desde otros sitios). */
+function sameOrigin(request: NextRequest): boolean {
+  const origin = request.headers.get('origin');
+  if (!origin) return false;
+  try {
+    return new URL(origin).host === request.headers.get('host');
+  } catch {
+    return false;
+  }
+}
+
+/** Vercel sobrescribe estas cabeceras; no se leen otras que el cliente pueda falsificar. */
+function clientIp(request: NextRequest): string {
+  return (
+    request.headers.get('x-real-ip') ??
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    'unknown'
+  );
+}
+
+/** Lee el cuerpo cortando en cuanto supera el límite, declare lo que declare el cliente. */
+async function readBody(request: NextRequest): Promise<string | null> {
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString('utf8');
 }
 
 export async function POST(request: NextRequest) {
-  const ip =
-    request.headers.get('cf-connecting-ip') ??
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-    'unknown';
-
-  if (rateLimited(ip)) {
-    return NextResponse.json({ ok: false, error: 'rate_limited' }, { status: 429 });
+  if (!sameOrigin(request)) return fail('forbidden', 403);
+  if (!request.headers.get('content-type')?.startsWith('application/json')) {
+    return fail('unsupported_media_type', 415);
   }
+
+  const ip = clientIp(request);
+  if (isLimited(ip)) return fail('rate_limited', 429);
+
+  const raw = await readBody(request);
+  if (raw === null) return fail('too_large', 413);
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(raw);
   } catch {
-    return NextResponse.json({ ok: false, error: 'invalid_json' }, { status: 400 });
+    return fail('invalid_json', 400);
   }
 
   const parsed = contactSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ ok: false, error: 'invalid_data' }, { status: 400 });
+  if (!parsed.success) return fail('invalid_data', 400);
+
+  // Honeypot relleno: respondemos OK sin procesar para no dar pistas al bot.
+  if (parsed.data.hp_ref) return NextResponse.json({ ok: true });
+
+  if (turnstileEnabled && !(await verifyTurnstile(parsed.data.captcha, ip))) {
+    return fail('captcha', 403);
   }
 
-  const data = parsed.data;
+  const result = await deliverLead(parsed.data);
+  if (result === 'delivered') return NextResponse.json({ ok: true });
 
-  // Honeypot relleno → respondemos OK sin procesar para no dar pistas al bot.
-  if (data.website) {
-    return NextResponse.json({ ok: true });
+  if (result === 'not_configured') {
+    // Nunca se confirma un envío que nadie va a recibir.
+    console.error('[contacto] Sin canal de entrega: configura RESEND_API_KEY, SMTP_HOST o CONTACT_WEBHOOK_URL.');
+    return fail('not_configured', 503);
   }
-
-  const smtpHost = process.env.SMTP_HOST;
-
-  if (!smtpHost) {
-    // SMTP sin configurar (entorno de desarrollo): registramos y confirmamos.
-    console.info('[contacto] Solicitud recibida (SMTP no configurado):', {
-      name: data.name,
-      email: data.email,
-      service: data.service,
-    });
-    return NextResponse.json({ ok: true });
-  }
-
-  try {
-    const transporter = nodemailer.createTransport({
-      host: smtpHost,
-      port: Number(process.env.SMTP_PORT ?? 587),
-      secure: process.env.SMTP_SECURE === 'true',
-      auth: process.env.SMTP_USER
-        ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
-        : undefined,
-    });
-
-    await transporter.sendMail({
-      from: process.env.SMTP_FROM ?? `Web Onilusion <no-reply@onilusion.com>`,
-      to: process.env.CONTACT_EMAIL ?? process.env.CONTACT_TO ?? site.email,
-      replyTo: singleLine(data.email),
-      subject: `[Web] Solicitud de ${singleLine(data.name)} — ${singleLine(data.service)}`,
-      text: [
-        `Nombre: ${data.name}`,
-        `Empresa: ${data.company || '—'}`,
-        `Email: ${data.email}`,
-        `Teléfono: ${data.phone || '—'}`,
-        `Servicio: ${data.service}`,
-        '',
-        'Mensaje:',
-        data.message,
-      ].join('\n'),
-    });
-
-    return NextResponse.json({ ok: true });
-  } catch (error) {
-    console.error('[contacto] Error enviando email:', error);
-    return NextResponse.json({ ok: false, error: 'send_failed' }, { status: 502 });
-  }
+  return fail('send_failed', 502);
 }

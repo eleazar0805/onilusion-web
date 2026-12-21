@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { routing } from '@/i18n/routing';
 import { site, localeUrl, sectorSlugs } from '@/lib/site';
 import { breadcrumbSchema } from '@/lib/schema';
+import { ogImage } from '@/lib/seo';
 import JsonLd from '@/components/ui/JsonLd';
 import Icon from '@/components/ui/Icon';
 import Reveal from '@/components/ui/Reveal';
@@ -14,7 +15,7 @@ import styles from './SectorPage.module.css';
 
 const VALID_SECTORS = sectorSlugs;
 
-type Props = { params: { locale: string; sectorSlug: string } };
+type Props = { params: Promise<{ locale: string; sectorSlug: string }> };
 
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) =>
@@ -22,7 +23,8 @@ export function generateStaticParams() {
   );
 }
 
-export async function generateMetadata({ params: { locale, sectorSlug } }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, sectorSlug } = await params;
   if (!VALID_SECTORS.includes(sectorSlug as (typeof VALID_SECTORS)[number])) return {};
   const t = await getTranslations({ locale });
   const title = t(`dynamic_sectors.${sectorSlug}.title`);
@@ -32,6 +34,8 @@ export async function generateMetadata({ params: { locale, sectorSlug } }: Props
   return {
     title: `${title} | ${site.name}`,
     description,
+    // Contenido aún genérico y casi idéntico entre sectores: no indexar hasta ampliarlo.
+    robots: { index: false, follow: true },
     alternates: {
       canonical: localeUrl(locale, path),
       languages: {
@@ -48,12 +52,14 @@ export async function generateMetadata({ params: { locale, sectorSlug } }: Props
       description,
       url: localeUrl(locale, path),
       locale: locale === 'es' ? 'es_ES' : locale === 'fr' ? 'fr_FR' : 'en_US',
+      images: [{ url: ogImage(locale), width: 1200, height: 630, alt: `${title} | ${site.name}` }],
     },
-    twitter: { card: 'summary_large_image', title: `${title} | ${site.name}`, description },
+    twitter: { card: 'summary_large_image', title: `${title} | ${site.name}`, description, images: [ogImage(locale)] },
   };
 }
 
-export default async function SectorLandingPage({ params: { locale, sectorSlug } }: Props) {
+export default async function SectorLandingPage({ params }: Props) {
+  const { locale, sectorSlug } = await params;
   if (!VALID_SECTORS.includes(sectorSlug as (typeof VALID_SECTORS)[number])) notFound();
   setRequestLocale(locale);
 
@@ -98,7 +104,7 @@ export default async function SectorLandingPage({ params: { locale, sectorSlug }
           </div>
 
           <Reveal className={styles.backRow}>
-            <Link href={`/${locale}/#sectores`} className="btn btn--secondary">
+            <Link href={`/${locale}#sectores`} className="btn btn--secondary">
               {tUi('back')}
             </Link>
           </Reveal>

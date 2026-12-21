@@ -11,9 +11,10 @@ import PageHero from '@/components/sections/PageHero';
 import CtaBanner from '@/components/sections/CtaBanner';
 import styles from './servicios.module.css';
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
   return buildMetadata(locale, 'services', paths.services);
 }
 
@@ -31,7 +32,8 @@ const categoryIcons: Record<string, string> = {
   redes: 'network',
 };
 
-export default async function ServicesPage({ params: { locale } }: Props) {
+export default async function ServicesPage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('pages.services');
   const tNav = await getTranslations('nav');

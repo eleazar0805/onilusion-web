@@ -12,6 +12,11 @@ const metaKeys: Record<PageKey, { title: string; desc: string }> = {
   faq: { title: 'meta.faq_title', desc: 'meta.faq_desc' },
 };
 
+/** Imagen social generada por app/[locale]/opengraph-image.tsx. */
+export function ogImage(locale: string): string {
+  return localeUrl(locale, '/opengraph-image');
+}
+
 /** Metadata por página con canonical, hreflang, Open Graph y Twitter Cards. */
 export async function buildMetadata(locale: string, page: PageKey, path: string = ''): Promise<Metadata> {
   const t = await getTranslations({ locale });
@@ -40,7 +45,7 @@ export async function buildMetadata(locale: string, page: PageKey, path: string 
       locale: locale === 'es' ? 'es_ES' : locale === 'fr' ? 'fr_FR' : 'en_US',
       images: [
         {
-          url: `${site.url}/opengraph-image.png`,
+          url: ogImage(locale),
           width: 1200,
           height: 630,
           alt: title,
@@ -51,7 +56,7 @@ export async function buildMetadata(locale: string, page: PageKey, path: string 
       card: 'summary_large_image',
       title,
       description,
-      images: [`${site.url}/opengraph-image.png`],
+      images: [ogImage(locale)],
     },
   };
 }

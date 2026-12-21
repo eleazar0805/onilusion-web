@@ -5,7 +5,14 @@
     "faq": "FAQ",
     "contact": "Contact",
     "cta": "Demander un conseil",
-    "home": "Accueil"
+    "home": "Accueil",
+    "a11y": {
+      "main": "Navigation principale",
+      "mobile": "Menu mobile",
+      "language": "Langue",
+      "open": "Ouvrir le menu",
+      "close": "Fermer le menu"
+    }
   },
   "hero": {
     "h1_part1": "Solutions technologiques",
@@ -17,7 +24,9 @@
     "trust3": "Solutions adaptées à chaque client",
     "cta_primary": "Demander un conseil",
     "cta_secondary": "Voir les services",
-    "trust4": "Support technique sur site et à distance"
+    "trust4": "Support technique sur site et à distance",
+    "pause": "Mettre les animations en pause",
+    "play": "Reprendre les animations"
   },
   "trust": {
     "years_label": "Années d'expérience",
@@ -340,8 +349,18 @@
         "email": "Saisissez une adresse email valide.",
         "service": "Sélectionnez un type de service.",
         "message": "Décrivez votre besoin (10 caractères minimum).",
-        "privacy": "Vous devez accepter la politique de confidentialité."
+        "privacy": "Vous devez accepter la politique de confidentialité.",
+        "phone": "Saisissez un numéro de téléphone valide (chiffres, espaces et + uniquement).",
+        "rate_limited": "Vous avez envoyé plusieurs demandes à la suite. Patientez quelques minutes ou appelez-nous au +34 914 009 634.",
+        "captcha": "Nous n’avons pas pu vérifier que vous êtes une personne. Rechargez la page ou écrivez-nous à info@onilusion.com."
       }
+    },
+    "booking": "Réserver une visioconférence",
+    "map": {
+      "title": "Comment venir",
+      "notice": "La carte est fournie par Google Maps. En la chargeant, Google recevra votre adresse IP et pourra utiliser des cookies.",
+      "load": "Charger la carte",
+      "open": "Ouvrir dans Google Maps"
     }
   },
   "footer": {
@@ -365,7 +384,7 @@
       "cookie_prefs": "Préférences de cookies"
     },
     "linkedin": "LinkedIn",
-    "copyright": "© 2001–2026 Onilusion S.A. Tous droits réservés."
+    "copyright": "© 2001–{year} Onilusion S.A. Tous droits réservés."
   },
   "cookies": {
     "title": "Nous utilisons des cookies",
@@ -380,7 +399,8 @@
     "pref_analytics_title": "Cookies d'Analyse",
     "pref_analytics_desc": "Nous permettent de mesurer les visites et d'analyser les sources de trafic de manière anonyme pour optimiser le site.",
     "pref_marketing_title": "Cookies de Personnalisation",
-    "pref_marketing_desc": "Utilisés pour vous proposer du contenu et des publicités pertinents selon vos intérêts."
+    "pref_marketing_desc": "Utilisés pour vous proposer du contenu et des publicités pertinents selon vos intérêts.",
+    "always_active": "Toujours actif"
   },
   "pages": {
     "services": {
@@ -739,7 +759,7 @@
         },
         {
           "h": "Destinataires",
-          "p": "Les données ne sont pas communiquées à des tiers, sauf obligation légale. Aucun transfert international de données n'est effectué."
+          "p": "Nous ne vendons ni ne cédons vos données à des tiers, sauf obligation légale. Des prestataires agissent comme sous-traitants pour fournir le service : l’hébergement web (Vercel Inc.) et l’envoi et la gestion des messages du formulaire. Certains peuvent traiter des données hors de l’Espace économique européen ; les garanties du RGPD s’appliquent alors, comme le cadre de protection des données UE–États-Unis ou les clauses contractuelles types."
         },
         {
           "h": "Vos droits",
@@ -767,7 +787,11 @@
           "h": "Mises à jour",
           "p": "Cette politique peut être mise à jour pour refléter des évolutions réglementaires ou techniques. Nous vous recommandons de la consulter régulièrement."
         }
-      ]
+      ],
+      "analytics": {
+        "h": "Cookies analytiques de Google",
+        "p": "Uniquement si vous les acceptez, Google Analytics (Google Ireland Ltd.) dépose les cookies _ga et _ga_<id>, d’une durée maximale de 2 ans, pour mesurer les visites et les demandes. Vous pouvez retirer votre consentement à tout moment depuis « Préférences de cookies », en pied de page : les cookies sont alors supprimés."
+      }
     },
     "service_landing": {
       "included": "Ce qui est inclus",
@@ -837,6 +861,12 @@
   "mobile_sticky": {
     "call": "Appeler",
     "whatsapp": "WhatsApp",
-    "contact": "Demander"
+    "contact": "Demander",
+    "label": "Actions rapides"
+  },
+  "error": {
+    "title": "Une erreur est survenue",
+    "desc": "Nous n’avons pas pu charger cette page. Réessayez ou appelez-nous au +34 914 009 634.",
+    "retry": "Réessayer"
   }
 }

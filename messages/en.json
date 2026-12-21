@@ -5,7 +5,14 @@
     "faq": "FAQ",
     "contact": "Contact",
     "cta": "Request Consultation",
-    "home": "Home"
+    "home": "Home",
+    "a11y": {
+      "main": "Main navigation",
+      "mobile": "Mobile menu",
+      "language": "Language",
+      "open": "Open menu",
+      "close": "Close menu"
+    }
   },
   "hero": {
     "h1_part1": "Secure, close and tailored",
@@ -17,7 +24,9 @@
     "trust3": "Solutions tailored to each client",
     "cta_primary": "Request Consultation",
     "cta_secondary": "View Services",
-    "trust4": "On-site and remote technical support"
+    "trust4": "On-site and remote technical support",
+    "pause": "Pause animations",
+    "play": "Resume animations"
   },
   "trust": {
     "years_label": "Years of experience",
@@ -340,8 +349,18 @@
         "email": "Enter a valid email address.",
         "service": "Select a type of service.",
         "message": "Tell us about your case (at least 10 characters).",
-        "privacy": "You must accept the privacy policy."
+        "privacy": "You must accept the privacy policy.",
+        "phone": "Enter a valid phone number (digits, spaces and + only).",
+        "rate_limited": "You have sent several requests in a row. Wait a few minutes or call us on +34 914 009 634.",
+        "captcha": "We could not verify that you are a person. Reload the page or email us at info@onilusion.com."
       }
+    },
+    "booking": "Book a video call",
+    "map": {
+      "title": "How to find us",
+      "notice": "The map is provided by Google Maps. When you load it, Google will receive your IP address and may use cookies.",
+      "load": "Load the map",
+      "open": "Open in Google Maps"
     }
   },
   "footer": {
@@ -365,7 +384,7 @@
       "cookie_prefs": "Cookie preferences"
     },
     "linkedin": "LinkedIn",
-    "copyright": "© 2001–2026 Onilusion S.A. All rights reserved."
+    "copyright": "© 2001–{year} Onilusion S.A. All rights reserved."
   },
   "cookies": {
     "title": "We use cookies",
@@ -380,7 +399,8 @@
     "pref_analytics_title": "Analytics Cookies",
     "pref_analytics_desc": "Allow us to measure traffic and analyze traffic sources anonymously to optimize the website.",
     "pref_marketing_title": "Personalization Cookies",
-    "pref_marketing_desc": "Used to deliver relevant content and advertising based on your interests."
+    "pref_marketing_desc": "Used to deliver relevant content and advertising based on your interests.",
+    "always_active": "Always active"
   },
   "pages": {
     "services": {
@@ -739,7 +759,7 @@
         },
         {
           "h": "Recipients",
-          "p": "Data is not shared with third parties except where legally required. No international data transfers take place."
+          "p": "We do not sell or share your data with third parties unless legally required. Some providers act as data processors so that we can offer the service: web hosting (Vercel Inc.) and the delivery and management of form messages. Some may process data outside the European Economic Area, in which case GDPR safeguards apply, such as the EU-US Data Privacy Framework or standard contractual clauses."
         },
         {
           "h": "Your rights",
@@ -767,7 +787,11 @@
           "h": "Updates",
           "p": "This policy may be updated to reflect regulatory or technical changes. We recommend reviewing it periodically."
         }
-      ]
+      ],
+      "analytics": {
+        "h": "Google analytics cookies",
+        "p": "Only if you accept them, Google Analytics (Google Ireland Ltd.) sets the _ga and _ga_<id> cookies, which last up to 2 years, to measure visits and enquiries. You can withdraw your consent at any time from “Cookie preferences” in the footer: the cookies are deleted when you do."
+      }
     },
     "service_landing": {
       "included": "What's included",
@@ -837,6 +861,12 @@
   "mobile_sticky": {
     "call": "Call",
     "whatsapp": "WhatsApp",
-    "contact": "Consult"
+    "contact": "Consult",
+    "label": "Quick actions"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "desc": "We could not load this page. Try again or call us on +34 914 009 634.",
+    "retry": "Try again"
   }
 }

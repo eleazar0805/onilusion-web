@@ -1,12 +1,12 @@
 'use client';
 
-import { createElement, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 
 type RevealProps = {
   children: ReactNode;
   delay?: number;
   className?: string;
-  as?: keyof JSX.IntrinsicElements;
+  as?: 'div' | 'li';
 };
 
 /**
@@ -35,20 +35,21 @@ export default function Reveal({ children, delay = 0, className = '', as: Tag = 
           }
         });
       },
-      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.05, rootMargin: '0px 0px -40px 0px' }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  return createElement(
-    Tag,
-    {
-      ref,
-      className: `reveal ${visible ? 'reveal--visible' : ''} ${className}`,
-      style: delay ? { transitionDelay: `${delay}ms` } : undefined,
-    },
-    children
+  const props = {
+    className: `reveal ${visible ? 'reveal--visible' : ''} ${className}`,
+    style: delay ? { transitionDelay: `${delay}ms` } : undefined,
+  };
+
+  return Tag === 'li' ? (
+    <li ref={ref as RefObject<HTMLLIElement | null>} {...props}>{children}</li>
+  ) : (
+    <div ref={ref as RefObject<HTMLDivElement | null>} {...props}>{children}</div>
   );
 }

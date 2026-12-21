@@ -5,7 +5,14 @@
     "faq": "FAQ",
     "contact": "Contacto",
     "cta": "Solicitar asesoramiento",
-    "home": "Inicio"
+    "home": "Inicio",
+    "a11y": {
+      "main": "Navegación principal",
+      "mobile": "Menú móvil",
+      "language": "Idioma",
+      "open": "Abrir menú",
+      "close": "Cerrar menú"
+    }
   },
   "hero": {
     "h1_part1": "Soluciones tecnológicas",
@@ -17,7 +24,9 @@
     "trust3": "Soluciones adaptadas a cada cliente",
     "cta_primary": "Solicitar asesoramiento",
     "cta_secondary": "Ver servicios",
-    "trust4": "Soporte técnico presencial y remoto"
+    "trust4": "Soporte técnico presencial y remoto",
+    "pause": "Pausar animaciones",
+    "play": "Reanudar animaciones"
   },
   "trust": {
     "years_label": "Años de experiencia",
@@ -340,8 +349,18 @@
         "email": "Introduce un email válido.",
         "service": "Selecciona un tipo de servicio.",
         "message": "Cuéntanos tu caso (mínimo 10 caracteres).",
-        "privacy": "Debes aceptar la política de privacidad."
+        "privacy": "Debes aceptar la política de privacidad.",
+        "phone": "Introduce un teléfono válido (solo números, espacios y +).",
+        "rate_limited": "Has enviado varias solicitudes seguidas. Espera unos minutos o llámanos al 914 009 634.",
+        "captcha": "No hemos podido comprobar que eres una persona. Recarga la página o escríbenos a info@onilusion.com."
       }
+    },
+    "booking": "Reservar una videollamada",
+    "map": {
+      "title": "Cómo llegar",
+      "notice": "El mapa lo sirve Google Maps. Al cargarlo, Google recibirá tu dirección IP y podrá usar cookies.",
+      "load": "Cargar el mapa",
+      "open": "Abrir en Google Maps"
     }
   },
   "footer": {
@@ -365,7 +384,7 @@
       "cookie_prefs": "Preferencias de cookies"
     },
     "linkedin": "LinkedIn",
-    "copyright": "© 2001–2026 Onilusion S.A. Todos los derechos reservados."
+    "copyright": "© 2001–{year} Onilusion S.A. Todos los derechos reservados."
   },
   "cookies": {
     "title": "Utilizamos cookies",
@@ -380,7 +399,8 @@
     "pref_analytics_title": "Cookies de Análisis",
     "pref_analytics_desc": "Nos permiten medir las visitas y analizar las fuentes de tráfico de forma anónima para optimizar la web.",
     "pref_marketing_title": "Cookies de Personalización",
-    "pref_marketing_desc": "Utilizadas para ofrecerte contenido y publicidad relevante según tus intereses."
+    "pref_marketing_desc": "Utilizadas para ofrecerte contenido y publicidad relevante según tus intereses.",
+    "always_active": "Siempre activas"
   },
   "pages": {
     "services": {
@@ -739,7 +759,7 @@
         },
         {
           "h": "Destinatarios",
-          "p": "No se ceden datos a terceros salvo obligación legal. No se realizan transferencias internacionales de datos."
+          "p": "No vendemos ni cedemos tus datos a terceros, salvo obligación legal. Para prestar el servicio intervienen proveedores que actúan como encargados del tratamiento: el alojamiento web (Vercel Inc.) y el envío y la gestión de los mensajes del formulario. Algunos pueden tratar datos fuera del Espacio Económico Europeo; en ese caso se aplican las garantías del RGPD, como el Marco de Privacidad de Datos UE-EE. UU. o las cláusulas contractuales tipo."
         },
         {
           "h": "Derechos",
@@ -767,7 +787,11 @@
           "h": "Actualizaciones",
           "p": "Esta política puede actualizarse para reflejar cambios normativos o técnicos. Te recomendamos revisarla periódicamente."
         }
-      ]
+      ],
+      "analytics": {
+        "h": "Cookies analíticas de Google",
+        "p": "Solo si las aceptas, Google Analytics (Google Ireland Ltd.) instala las cookies _ga y _ga_<id>, con una duración máxima de 2 años, para medir visitas y contactos. Puedes retirar tu consentimiento en cualquier momento desde «Preferencias de cookies», en el pie de página: las cookies se borran al hacerlo."
+      }
     },
     "service_landing": {
       "included": "Qué incluye",
@@ -837,6 +861,12 @@
   "mobile_sticky": {
     "call": "Llamar",
     "whatsapp": "WhatsApp",
-    "contact": "Asesoramiento"
+    "contact": "Asesoramiento",
+    "label": "Acciones rápidas"
+  },
+  "error": {
+    "title": "Algo ha fallado",
+    "desc": "No hemos podido cargar esta página. Inténtalo de nuevo o llámanos al 914 009 634.",
+    "retry": "Reintentar"
   }
 }

@@ -58,7 +58,7 @@ export default function CountUp({ value }: { value: string }) {
       observer.disconnect();
       if (raf) cancelAnimationFrame(raf);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [value]);
 
   return <span ref={ref}>{display}</span>;

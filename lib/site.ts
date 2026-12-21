@@ -72,3 +72,15 @@ export const sectorSlugs = [
   'comercios',
   'pymes',
 ] as const;
+
+/** Enlace de WhatsApp con un primer mensaje ya escrito en el idioma del visitante. */
+const whatsappGreeting: Record<string, string> = {
+  es: 'Hola, vengo de la web de Onilusion y me gustaría hacer una consulta.',
+  en: 'Hello, I found you on the Onilusion website and would like to ask a question.',
+  fr: 'Bonjour, je vous contacte depuis le site d’Onilusion et j’aimerais poser une question.',
+};
+
+export function whatsappUrl(locale: string): string {
+  const text = whatsappGreeting[locale] ?? whatsappGreeting.es;
+  return `https://wa.me/${site.whatsappIntl}?text=${encodeURIComponent(text)}`;
+}
