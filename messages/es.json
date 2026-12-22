@@ -340,8 +340,11 @@
         "email": "Introduce un email válido.",
         "service": "Selecciona un tipo de servicio.",
         "message": "Cuéntanos tu caso (mínimo 10 caracteres).",
-        "privacy": "Debes aceptar la política de privacidad."
-      }
+        "privacy": "Debes aceptar la política de privacidad.",
+        "phone": "Introduce un teléfono válido (solo números, espacios y los signos + ( ) - .)."
+      },
+      "error_rate": "Has enviado varias solicitudes seguidas. Espera unos minutos o llámanos.",
+      "error_unavailable": "Ahora mismo no podemos recibir solicitudes por el formulario. Tu mensaje no se ha enviado: contáctanos por teléfono, WhatsApp o email."
     }
   },
   "footer": {
@@ -365,7 +368,8 @@
       "cookie_prefs": "Preferencias de cookies"
     },
     "linkedin": "LinkedIn",
-    "copyright": "© 2001–2026 Onilusion S.A. Todos los derechos reservados."
+    "copyright": "© 2001–2026 Onilusion S.A. Todos los derechos reservados.",
+    "sectors_title": "Sectores"
   },
   "cookies": {
     "title": "Utilizamos cookies",
@@ -380,7 +384,8 @@
     "pref_analytics_title": "Cookies de Análisis",
     "pref_analytics_desc": "Nos permiten medir las visitas y analizar las fuentes de tráfico de forma anónima para optimizar la web.",
     "pref_marketing_title": "Cookies de Personalización",
-    "pref_marketing_desc": "Utilizadas para ofrecerte contenido y publicidad relevante según tus intereses."
+    "pref_marketing_desc": "Utilizadas para ofrecerte contenido y publicidad relevante según tus intereses.",
+    "always_active": "Siempre activas"
   },
   "pages": {
     "services": {
@@ -783,7 +788,8 @@
       "card2_text": "Cuidamos la confidencialidad de los datos, las copias de seguridad y los requisitos que exige la normativa vigente.",
       "cta_title": "¿Quieres optimizar la tecnología de tu negocio?",
       "cta_text": "Planes de soporte informático a medida, con respuesta presencial en Madrid y remota en toda España.",
-      "back": "Ver todos los sectores"
+      "back": "Ver todos los sectores",
+      "services_title": "Servicios recomendados para tu sector"
     }
   },
   "meta": {
@@ -796,7 +802,8 @@
     "contact_title": "Contacto — Solicita asesoramiento tecnológico | Onilusion S.A.",
     "contact_desc": "Contacta con Onilusion S.A. en Madrid. Solicita asesoramiento IT sin compromiso. Teléfono: 914 009 634. Email: info@onilusion.com.",
     "faq_title": "Preguntas frecuentes sobre servicios informáticos | Onilusion S.A.",
-    "faq_desc": "Respuestas a las dudas más frecuentes sobre mantenimiento IT, ciberseguridad, desarrollo de software e infraestructura tecnológica para pymes."
+    "faq_desc": "Respuestas a las dudas más frecuentes sobre mantenimiento IT, ciberseguridad, desarrollo de software e infraestructura tecnológica para pymes.",
+    "legal_desc": "Aviso legal de Onilusion S.A.: datos identificativos, condiciones de uso del sitio web, propiedad intelectual y legislación aplicable."
   },
   "notfound": {
     "title": "Página no encontrada",
@@ -838,5 +845,22 @@
     "call": "Llamar",
     "whatsapp": "WhatsApp",
     "contact": "Asesoramiento"
+  },
+  "a11y": {
+    "main_nav": "Navegación principal",
+    "mobile_nav": "Menú móvil",
+    "home_link": "Onilusion — Inicio",
+    "open_menu": "Abrir menú",
+    "close_menu": "Cerrar menú",
+    "language": "Idioma",
+    "phone": "Teléfono",
+    "linkedin": "Onilusion en LinkedIn",
+    "stats": "Cifras de Onilusion",
+    "quick_actions": "Acciones rápidas",
+    "skip": "Saltar al contenido"
+  },
+  "og": {
+    "tagline": "Soluciones tecnológicas",
+    "services": "Consultoría IT · Ciberseguridad · Cloud · Desarrollo"
   }
 }

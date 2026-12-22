@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Link from 'next/link';
 import { routing } from '@/i18n/routing';
-import { site, localeUrl, sectorSlugs } from '@/lib/site';
+import { notFoundMetadata, pageMetadata } from '@/lib/seo';
+import { site, sectorSlugs, sectorServices, servicePath, type SectorSlug } from '@/lib/site';
 import { breadcrumbSchema } from '@/lib/schema';
 import JsonLd from '@/components/ui/JsonLd';
 import Icon from '@/components/ui/Icon';
@@ -12,62 +13,47 @@ import PageHero from '@/components/sections/PageHero';
 import CtaBanner from '@/components/sections/CtaBanner';
 import styles from './SectorPage.module.css';
 
-const VALID_SECTORS = sectorSlugs;
+function isSector(slug: string): slug is SectorSlug {
+  return (sectorSlugs as readonly string[]).includes(slug);
+}
 
-type Props = { params: { locale: string; sectorSlug: string } };
+type Props = { params: Promise<{ locale: string; sectorSlug: string }> };
 
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) =>
-    VALID_SECTORS.map((sectorSlug) => ({ locale, sectorSlug }))
+    sectorSlugs.map((sectorSlug) => ({ locale, sectorSlug }))
   );
 }
 
-export async function generateMetadata({ params: { locale, sectorSlug } }: Props): Promise<Metadata> {
-  if (!VALID_SECTORS.includes(sectorSlug as (typeof VALID_SECTORS)[number])) return {};
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, sectorSlug } = await params;
+  if (!isSector(sectorSlug)) return notFoundMetadata(locale);
   const t = await getTranslations({ locale });
   const title = t(`dynamic_sectors.${sectorSlug}.title`);
   const description = t(`dynamic_sectors.${sectorSlug}.desc`);
   const path = `/sectores/${sectorSlug}`;
 
-  return {
-    title: `${title} | ${site.name}`,
-    description,
-    alternates: {
-      canonical: localeUrl(locale, path),
-      languages: {
-        es: localeUrl('es', path),
-        en: localeUrl('en', path),
-        fr: localeUrl('fr', path),
-        'x-default': localeUrl(site.defaultLocale, path),
-      },
-    },
-    openGraph: {
-      type: 'website',
-      siteName: site.name,
-      title: `${title} | ${site.name}`,
-      description,
-      url: localeUrl(locale, path),
-      locale: locale === 'es' ? 'es_ES' : locale === 'fr' ? 'fr_FR' : 'en_US',
-    },
-    twitter: { card: 'summary_large_image', title: `${title} | ${site.name}`, description },
-  };
+  return pageMetadata({ locale, path, title: `${title} | ${site.name}`, description });
 }
 
-export default async function SectorLandingPage({ params: { locale, sectorSlug } }: Props) {
-  if (!VALID_SECTORS.includes(sectorSlug as (typeof VALID_SECTORS)[number])) notFound();
+export default async function SectorLandingPage({ params }: Props) {
+  const { locale, sectorSlug } = await params;
+  if (!isSector(sectorSlug)) notFound();
   setRequestLocale(locale);
 
   const t = await getTranslations();
   const tUi = await getTranslations('pages.sector_landing');
   const title = t(`dynamic_sectors.${sectorSlug}.title`);
   const description = t(`dynamic_sectors.${sectorSlug}.desc`);
+  const categories = t.raw('pages.services.categories') as { id: string; title: string; desc: string }[];
+  const services = sectorServices[sectorSlug].flatMap((id) => categories.find((c) => c.id === id) ?? []);
 
   return (
     <>
       <JsonLd
         data={breadcrumbSchema(locale, [
           { name: 'Onilusion', path: '' },
-          { name: tUi('badge'), path: '/#sectores' },
+          { name: tUi('badge'), path: '#sectores' },
           { name: title, path: `/sectores/${sectorSlug}` },
         ])}
       />
@@ -76,6 +62,22 @@ export default async function SectorLandingPage({ params: { locale, sectorSlug }
 
       <section className={`section ${styles.body}`}>
         <div className="container">
+          <h2 className={styles.servicesTitle}>{tUi('services_title')}</h2>
+          <ul className={styles.services} role="list">
+            {services.map((service) => (
+              <li key={service.id}>
+                <Link href={`/${locale}${servicePath(service.id)}`} className={styles.serviceCard}>
+                  <h3 className={styles.cardTitle}>{service.title}</h3>
+                  <p className={styles.cardText}>{service.desc}</p>
+                  <span className={styles.serviceMore}>
+                    {t('pages.services.more')}
+                    <Icon name="arrowRight" size={15} />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
           <div className={styles.cards}>
             <Reveal>
               <article className={styles.card}>
@@ -98,7 +100,7 @@ export default async function SectorLandingPage({ params: { locale, sectorSlug }
           </div>
 
           <Reveal className={styles.backRow}>
-            <Link href={`/${locale}/#sectores`} className="btn btn--secondary">
+            <Link href={`/${locale}#sectores`} className="btn btn--secondary">
               {tUi('back')}
             </Link>
           </Reveal>

@@ -72,3 +72,37 @@ export const sectorSlugs = [
   'comercios',
   'pymes',
 ] as const;
+
+/**
+ * Landing que corresponde a cada etiqueta de `sectors.items` (mismo orden en los
+ * tres idiomas). Oficinas y empresas de servicios comparten la landing de pymes.
+ */
+export const sectorItemSlugs = [
+  'centros-educativos',
+  'despachos-abogados',
+  'agencias',
+  'restaurantes',
+  'hoteles',
+  'comercios',
+  'pymes',
+  'pymes',
+  'pymes',
+] as const satisfies readonly SectorSlug[];
+
+export type SectorSlug = (typeof sectorSlugs)[number];
+
+/** Una entrada por landing, con la etiqueta más específica (la última: "Pymes"). */
+export function sectorNavItems(labels: string[]): { slug: SectorSlug; label: string }[] {
+  return sectorSlugs.map((slug) => ({ slug, label: labels[sectorItemSlugs.lastIndexOf(slug)] }));
+}
+
+/** Servicios que se recomiendan en cada landing de sector (ids de categoría). */
+export const sectorServices: Record<SectorSlug, readonly string[]> = {
+  'centros-educativos': ['infraestructura', 'ciberseguridad', 'telecom'],
+  'despachos-abogados': ['ciberseguridad', 'infraestructura', 'auditorias'],
+  hoteles: ['telecom', 'infraestructura', 'ciberseguridad'],
+  restaurantes: ['hardware', 'telecom', 'infraestructura'],
+  agencias: ['infraestructura', 'desarrollo', 'cloud'],
+  comercios: ['hardware', 'telecom', 'infraestructura'],
+  pymes: ['infraestructura', 'ciberseguridad', 'consultoria'],
+};

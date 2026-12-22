@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Link from 'next/link';
 import { routing } from '@/i18n/routing';
-import { site, paths, localeUrl, serviceSlugs, slugToServiceId, servicePath } from '@/lib/site';
+import { site, paths, localeUrl, serviceSlugs, slugToServiceId } from '@/lib/site';
+import { notFoundMetadata, pageMetadata } from '@/lib/seo';
 import { breadcrumbSchema, faqSchema } from '@/lib/schema';
 import JsonLd from '@/components/ui/JsonLd';
 import Icon from '@/components/ui/Icon';
@@ -13,7 +14,7 @@ import FaqAccordion from '@/components/sections/FaqAccordion';
 import CtaBanner from '@/components/sections/CtaBanner';
 import styles from './servicio.module.css';
 
-type Props = { params: { locale: string; slug: string } };
+type Props = { params: Promise<{ locale: string; slug: string }> };
 
 type Category = {
   id: string;
@@ -55,39 +56,21 @@ async function getCategory(locale: string, slug: string): Promise<Category | und
   return categories.find((c) => c.id === id);
 }
 
-export async function generateMetadata({ params: { locale, slug } }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, slug } = await params;
   const category = await getCategory(locale, slug);
-  if (!category?.landing) return {};
+  if (!category?.landing) return notFoundMetadata(locale);
   const path = `${paths.services}/${slug}`;
-  return {
+  return pageMetadata({
+    locale,
+    path,
     title: category.landing.meta_title,
     description: category.landing.meta_desc,
-    alternates: {
-      canonical: localeUrl(locale, path),
-      languages: {
-        es: localeUrl('es', path),
-        en: localeUrl('en', path),
-        fr: localeUrl('fr', path),
-        'x-default': localeUrl(site.defaultLocale, path),
-      },
-    },
-    openGraph: {
-      type: 'website',
-      siteName: site.name,
-      title: category.landing.meta_title,
-      description: category.landing.meta_desc,
-      url: localeUrl(locale, path),
-      locale: locale === 'es' ? 'es_ES' : locale === 'fr' ? 'fr_FR' : 'en_US',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: category.landing.meta_title,
-      description: category.landing.meta_desc,
-    },
-  };
+  });
 }
 
-export default async function ServiceLandingPage({ params: { locale, slug } }: Props) {
+export default async function ServiceLandingPage({ params }: Props) {
+  const { locale, slug } = await params;
   setRequestLocale(locale);
   const category = await getCategory(locale, slug);
   if (!category?.landing) notFound();

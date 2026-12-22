@@ -43,7 +43,6 @@ export default function CountUp({ value }: { value: string }) {
       raf = requestAnimationFrame(tick);
     };
 
-    setDisplay(format(0));
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -58,7 +57,6 @@ export default function CountUp({ value }: { value: string }) {
       observer.disconnect();
       if (raf) cancelAnimationFrame(raf);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 
   return <span ref={ref}>{display}</span>;

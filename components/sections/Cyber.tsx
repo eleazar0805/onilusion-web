@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import Icon from '@/components/ui/Icon';
 import Reveal from '@/components/ui/Reveal';
-import { paths } from '@/lib/site';
+import { servicePath } from '@/lib/site';
 import styles from './Cyber.module.css';
 
 const cyberIcons = ['search', 'lock', 'network', 'alert'];
@@ -25,7 +25,7 @@ export default async function Cyber({ locale }: { locale: string }) {
             <span className="eyebrow">{t('eyebrow')}</span>
             <h2 className="section-title">{t('title')}</h2>
             <p className={styles.text}>{t('subtitle')}</p>
-            <Link href={`/${locale}${paths.services}#ciberseguridad`} className="btn btn--primary">
+            <Link href={`/${locale}${servicePath('ciberseguridad')}`} className="btn btn--primary">
               {t('cta')}
               <Icon name="arrowRight" size={16} />
             </Link>

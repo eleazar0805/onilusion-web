@@ -1,119 +1,97 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
-import { useLocale } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  CONSENT_EVENT,
+  OPEN_SETTINGS_EVENT,
+  clearTrackingCookies,
+  readConsent,
+  writeConsent,
+  type Consent,
+} from '@/lib/consent';
+import { paths } from '@/lib/site';
 import styles from './CookieBanner.module.css';
+
+const NONE: Consent = { analytics: false, marketing: false };
 
 export default function CookieBanner() {
   const t = useTranslations('cookies');
   const locale = useLocale();
   const [visible, setVisible] = useState(false);
   const [showPrefs, setShowPrefs] = useState(false);
-  const [allowAnalytics, setAllowAnalytics] = useState(false);
-  const [allowMarketing, setAllowMarketing] = useState(false);
+  const [prefs, setPrefs] = useState<Consent>(NONE);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
 
+  // Primera visita (o decisión caducada): preguntar. Desde el pie: reabrir con
+  // las preferencias reales guardadas, también si en su día se aceptó todo.
   useEffect(() => {
-    const consent = localStorage.getItem('onilusion_cookie_consent');
-    if (!consent) {
-      setVisible(true);
-    } else if (consent === 'custom') {
-      const savedPrefs = localStorage.getItem('onilusion_cookie_prefs');
-      if (savedPrefs) {
-        try {
-          const parsed = JSON.parse(savedPrefs);
-          setAllowAnalytics(!!parsed.analytics);
-          setAllowMarketing(!!parsed.marketing);
-        } catch {
-          // Si el JSON falla, asumimos desactivado
-        }
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    const handleOpen = () => {
-      setVisible(true);
+    const raf = requestAnimationFrame(() => {
+      if (!readConsent(localStorage)) setVisible(true);
+    });
+    const open = () => {
+      openerRef.current = document.activeElement as HTMLElement | null;
+      setPrefs(readConsent(localStorage) ?? NONE);
       setShowPrefs(true);
+      setVisible(true);
+      requestAnimationFrame(() => dialogRef.current?.focus());
     };
-    window.addEventListener('open-cookie-settings', handleOpen);
-    return () => window.removeEventListener('open-cookie-settings', handleOpen);
+    window.addEventListener(OPEN_SETTINGS_EVENT, open);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener(OPEN_SETTINGS_EVENT, open);
+    };
   }, []);
 
-
-  // Rastro RGPD: cuándo y con qué versión de la política se decidió.
-  const recordConsentMeta = () => {
-    localStorage.setItem(
-      'onilusion_cookie_consent_meta',
-      JSON.stringify({ date: new Date().toISOString(), version: '2026-07' })
-    );
-  };
-
-  const acceptAll = () => {
-    localStorage.setItem('onilusion_cookie_consent', 'accepted');
-    localStorage.setItem(
-      'onilusion_cookie_prefs',
-      JSON.stringify({ analytics: true, marketing: true })
-    );
-    window.gtag?.('consent', 'update', {
-      analytics_storage: 'granted',
-      ad_storage: 'granted',
-      ad_user_data: 'granted',
-      ad_personalization: 'granted',
-    });
-    recordConsentMeta();
+  const close = useCallback(() => {
     setVisible(false);
-  };
+    setShowPrefs(false);
+    openerRef.current?.focus();
+    openerRef.current = null;
+  }, []);
 
-  const rejectAll = () => {
-    localStorage.setItem('onilusion_cookie_consent', 'rejected');
-    localStorage.setItem(
-      'onilusion_cookie_prefs',
-      JSON.stringify({ analytics: false, marketing: false })
-    );
-    window.gtag?.('consent', 'update', {
-      analytics_storage: 'denied',
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-    });
-    recordConsentMeta();
-    setVisible(false);
-  };
+  // Escape solo cierra si ya había una decisión: cerrar no equivale a aceptar ni a rechazar.
+  useEffect(() => {
+    if (!visible) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && readConsent(localStorage)) close();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [visible, close]);
 
-  const saveCustom = () => {
-    localStorage.setItem('onilusion_cookie_consent', 'custom');
-    localStorage.setItem(
-      'onilusion_cookie_prefs',
-      JSON.stringify({ analytics: allowAnalytics, marketing: allowMarketing })
-    );
-    window.gtag?.('consent', 'update', {
-      analytics_storage: allowAnalytics ? 'granted' : 'denied',
-      ad_storage: allowMarketing ? 'granted' : 'denied',
-      ad_user_data: allowMarketing ? 'granted' : 'denied',
-      ad_personalization: allowMarketing ? 'granted' : 'denied',
-    });
-    recordConsentMeta();
-    setVisible(false);
+  const decide = (consent: Consent) => {
+    writeConsent(localStorage, consent);
+    window.dispatchEvent(new CustomEvent<Consent>(CONSENT_EVENT, { detail: consent }));
+    if (!consent.analytics || !consent.marketing) clearTrackingCookies();
+    close();
   };
 
   if (!visible) return null;
 
+  const optional = [
+    { key: 'analytics', title: t('pref_analytics_title'), desc: t('pref_analytics_desc') },
+    { key: 'marketing', title: t('pref_marketing_title'), desc: t('pref_marketing_desc') },
+  ] as const;
+
   return (
     <div
+      ref={dialogRef}
       className={`${styles.banner} ${showPrefs ? styles.bannerExtended : ''}`}
       role="dialog"
-      aria-modal="true"
-      aria-label={t('title')}
+      aria-labelledby="cookie-title"
+      aria-describedby="cookie-desc"
+      tabIndex={-1}
     >
       <div className={styles.inner}>
         <div className={styles.mainArea}>
           <div className={styles.content}>
-            <h2 className={styles.title}>{t('title')}</h2>
-            <p className={styles.desc}>
+            <h2 id="cookie-title" className={styles.title}>{t('title')}</h2>
+            <p id="cookie-desc" className={styles.desc}>
               {t('desc')}{' '}
-              <Link href={`/${locale}/politica-cookies`} className={styles.link}>
+              <Link href={`/${locale}${paths.cookies}`} className={styles.link}>
                 {t('privacy_link')}
               </Link>
             </p>
@@ -121,6 +99,7 @@ export default function CookieBanner() {
 
           <div className={styles.actions}>
             <button
+              type="button"
               className="btn btn--secondary btn--sm"
               onClick={() => setShowPrefs(!showPrefs)}
               aria-expanded={showPrefs}
@@ -128,10 +107,15 @@ export default function CookieBanner() {
             >
               {t('configure')}
             </button>
-            <button className="btn btn--secondary btn--sm" onClick={rejectAll}>
+            {/* Aceptar y rechazar con el mismo peso visual (criterio de la AEPD). */}
+            <button type="button" className="btn btn--primary btn--sm" onClick={() => decide(NONE)}>
               {t('reject')}
             </button>
-            <button className="btn btn--primary btn--sm" onClick={acceptAll}>
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={() => decide({ analytics: true, marketing: true })}
+            >
               {t('accept')}
             </button>
           </div>
@@ -140,54 +124,37 @@ export default function CookieBanner() {
         {showPrefs && (
           <div id="cookie-preferences-panel" className={styles.preferences}>
             <div className={styles.prefList}>
-              {/* Cookies Técnicas */}
               <div className={styles.prefItem}>
                 <div className={styles.prefText}>
                   <h3 className={styles.prefTitle}>{t('pref_technical_title')}</h3>
                   <p className={styles.prefDesc}>{t('pref_technical_desc')}</p>
                 </div>
                 <div className={styles.switchWrap}>
-                  <span className={styles.alwaysActive}>{locale === 'en' ? 'Always active' : locale === 'fr' ? 'Toujours actif' : 'Siempre activas'}</span>
+                  <span className={styles.alwaysActive}>{t('always_active')}</span>
                 </div>
               </div>
 
-              {/* Cookies de Análisis */}
-              <div className={styles.prefItem}>
-                <div className={styles.prefText}>
-                  <h3 className={styles.prefTitle}>{t('pref_analytics_title')}</h3>
-                  <p className={styles.prefDesc}>{t('pref_analytics_desc')}</p>
+              {optional.map(({ key, title, desc }) => (
+                <div key={key} className={styles.prefItem}>
+                  <div className={styles.prefText}>
+                    <h3 className={styles.prefTitle}>{title}</h3>
+                    <p className={styles.prefDesc}>{desc}</p>
+                  </div>
+                  <label className={styles.switch}>
+                    <input
+                      type="checkbox"
+                      checked={prefs[key]}
+                      onChange={(e) => setPrefs({ ...prefs, [key]: e.target.checked })}
+                      aria-label={title}
+                    />
+                    <span className={styles.slider} />
+                  </label>
                 </div>
-                <label className={styles.switch}>
-                  <input
-                    type="checkbox"
-                    checked={allowAnalytics}
-                    onChange={(e) => setAllowAnalytics(e.target.checked)}
-                    aria-label={t('pref_analytics_title')}
-                  />
-                  <span className={styles.slider} />
-                </label>
-              </div>
-
-              {/* Cookies de Marketing */}
-              <div className={styles.prefItem}>
-                <div className={styles.prefText}>
-                  <h3 className={styles.prefTitle}>{t('pref_marketing_title')}</h3>
-                  <p className={styles.prefDesc}>{t('pref_marketing_desc')}</p>
-                </div>
-                <label className={styles.switch}>
-                  <input
-                    type="checkbox"
-                    checked={allowMarketing}
-                    onChange={(e) => setAllowMarketing(e.target.checked)}
-                    aria-label={t('pref_marketing_title')}
-                  />
-                  <span className={styles.slider} />
-                </label>
-              </div>
+              ))}
             </div>
 
             <div className={styles.prefActions}>
-              <button className="btn btn--primary btn--sm" onClick={saveCustom}>
+              <button type="button" className="btn btn--primary btn--sm" onClick={() => decide(prefs)}>
                 {t('save')}
               </button>
             </div>

@@ -1,11 +1,20 @@
 import { ImageResponse } from 'next/og';
+import { getTranslations } from 'next-intl/server';
+import { routing } from '@/i18n/routing';
+import { site } from '@/lib/site';
 
-export const runtime = 'edge';
-export const alt = 'Onilusion S.A. — Soluciones tecnológicas para empresas';
+export const alt = `${site.name} — Madrid`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-export default function OgImage() {
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export default async function OgImage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'og' });
+
   return new ImageResponse(
     (
       <div
@@ -21,33 +30,20 @@ export default function OgImage() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
-          <div
-            style={{
-              width: 110,
-              height: 110,
-              borderRadius: 9999,
-              background: 'radial-gradient(circle at 32% 28%, #A9F0FA 0%, #4ED4EC 45%, #0FA8CE 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'white',
-              fontSize: 64,
-              fontWeight: 700,
-            }}
-          >
-            ↗
-          </div>
+          <svg width="116" height="116" viewBox="0 0 40 40" fill="none">
+            <circle cx="20" cy="20" r="19" fill="#2FBFDD" />
+            <path d="M11 29.5 C12.5 18.5 19 13.5 26.5 12.5" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
+            <path d="M22.5 7.5 L33 11.5 L25.5 18.5 Z" fill="#FFFFFF" />
+          </svg>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ fontSize: 84, fontWeight: 800, color: '#FFFFFF', letterSpacing: -3 }}>
-              onilusion
-            </div>
+            <div style={{ fontSize: 84, fontWeight: 800, color: '#FFFFFF', letterSpacing: -3 }}>onilusion</div>
             <div style={{ fontSize: 28, color: '#35C4E4', letterSpacing: 6, textTransform: 'uppercase' }}>
-              Soluciones tecnológicas
+              {t('tagline')}
             </div>
           </div>
         </div>
         <div style={{ marginTop: 48, fontSize: 30, color: '#C5CCDB', display: 'flex' }}>
-          Consultoría IT · Ciberseguridad · Cloud · Desarrollo — Madrid · España
+          {`${t('services')} — Madrid`}
         </div>
       </div>
     ),

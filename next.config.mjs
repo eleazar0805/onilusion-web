@@ -6,8 +6,23 @@ const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 const nextConfig = {
   // Sin source maps en producción (por defecto en Next, explícito aquí).
   productionBrowserSourceMaps: false,
+  poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
+  },
+  // URLs del WordPress anterior que sí tenían contenido propio. Las entradas de
+  // demostración (lorem ipsum, /category, /tag) deben morir con un 404.
+  async redirects() {
+    return [
+      { source: '/home', destination: '/es', permanent: true },
+      { source: '/inicioresp', destination: '/es', permanent: true },
+      { source: '/politica-privacidad', destination: '/es/politica-privacidad', permanent: true },
+      {
+        source: '/project/:slug(ordenadores-portatiles-y-de-sobremesa|pantallas|servidores|tpvs)',
+        destination: '/es/servicios/equipamiento-tecnologico',
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [
@@ -20,7 +35,7 @@ const nextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
           {
             key: 'Strict-Transport-Security',
-            value: 'max-age=63072000; includeSubDomains; preload',
+            value: 'max-age=63072000',
           },
           {
             key: 'Content-Security-Policy',
@@ -36,6 +51,7 @@ const nextConfig = {
               "font-src 'self'",
               "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
               "frame-ancestors 'none'",
+              "object-src 'none'",
               "base-uri 'self'",
               "form-action 'self'",
             ].join('; '),

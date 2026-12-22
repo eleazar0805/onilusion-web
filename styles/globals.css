@@ -11,6 +11,8 @@
   --cobalto-hover:  #0E51BC;
   --lavanda:        #35C4E4; /* acento cian del logo */
   --gradient:       linear-gradient(135deg, #1465E0 0%, #35C4E4 100%);
+  /* Extremo cian más oscuro: el texto blanco necesita 4,5:1 de contraste */
+  --gradient-btn:   linear-gradient(135deg, #1465E0 0%, #0B7A9E 100%);
   --blanco-calido:  #EEF2F9;
   --gris-neutro:    #8A94AB;
   --plata:          #C5CCDB;
@@ -227,7 +229,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn--primary {
-  background: var(--gradient);
+  background: var(--gradient-btn);
   color: var(--blanco);
   box-shadow: 0 4px 16px rgba(33, 86, 212, 0.4);
 }
@@ -489,6 +491,14 @@ h1, h2, h3, h4, h5, h6 {
   transform: none;
 }
 
+/* Sin JavaScript nadie añade .reveal--visible: el contenido se ve siempre */
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .animate-delay-100 { animation-delay: 0.1s; }
 .animate-delay-200 { animation-delay: 0.2s; }
 .animate-delay-300 { animation-delay: 0.3s; }
@@ -556,6 +566,17 @@ h1, h2, h3, h4, h5, h6 {
 /* ──────────────────────────────────────────────
    SELECTION
 ────────────────────────────────────────────── */
+main:focus,
+[role='dialog']:focus,
+h2[tabindex='-1']:focus {
+  outline: none;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 ::selection {
   background: rgba(33, 86, 212, 0.3);
   color: var(--blanco);

@@ -222,6 +222,10 @@
 }
 
 @media (max-width: 480px) {
+  .actions :global(.btn) {
+    flex-basis: 100%;
+  }
+
   .prefItem {
     flex-direction: column;
     align-items: flex-start;

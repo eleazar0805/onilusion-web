@@ -12,15 +12,17 @@ import TrustBar from '@/components/sections/TrustBar';
 import CtaBanner from '@/components/sections/CtaBanner';
 import styles from './sobre-nosotros.module.css';
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
   return buildMetadata(locale, 'about', paths.about);
 }
 
 const valueIcons = ['handshake', 'target', 'lock', 'star'];
 
-export default async function AboutPage({ params: { locale } }: Props) {
+export default async function AboutPage({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('pages.about');
   const tNav = await getTranslations('nav');

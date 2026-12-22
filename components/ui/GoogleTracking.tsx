@@ -1,101 +1,64 @@
 'use client';
 
 import Script from 'next/script';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { CONSENT_EVENT, readConsent, toGoogleConsent, type Consent } from '@/lib/consent';
 
 const gaId = process.env.NEXT_PUBLIC_GA_ID;
 const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
 
+/**
+ * GA4 / GTM. No se descarga nada de Google hasta que hay consentimiento: con
+ * Consent Mode en "denied" las etiquetas seguirían enviando pings a Google.
+ */
 export default function GoogleTracking() {
+  const [initial, setInitial] = useState<Consent | null>(null);
+
   useEffect(() => {
-    // Restaurar consentimiento guardado en localStorage en el primer renderizado
-    const savedPrefs = localStorage.getItem('onilusion_cookie_prefs');
-    if (savedPrefs) {
-      try {
-        const parsed = JSON.parse(savedPrefs);
-        window.gtag?.('consent', 'update', {
-          analytics_storage: parsed.analytics ? 'granted' : 'denied',
-          ad_storage: parsed.marketing ? 'granted' : 'denied',
-          ad_user_data: parsed.marketing ? 'granted' : 'denied',
-          ad_personalization: parsed.marketing ? 'granted' : 'denied',
-        });
-      } catch {
-        // Ignorar fallos de parsing
-      }
-    }
+    if (!gaId && !gtmId) return;
+
+    const apply = (consent: Consent | null) => {
+      if (!consent) return;
+      // Si las etiquetas ya están cargadas, se les comunica el cambio.
+      window.gtag?.('consent', 'update', toGoogleConsent(consent));
+      if (consent.analytics || consent.marketing) setInitial((prev) => prev ?? consent);
+    };
+
+    const raf = requestAnimationFrame(() => apply(readConsent(localStorage)));
+    const onConsent = (e: Event) => apply((e as CustomEvent<Consent>).detail);
+    window.addEventListener(CONSENT_EVENT, onConsent);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener(CONSENT_EVENT, onConsent);
+    };
   }, []);
+
+  if (!initial) return null;
 
   return (
     <>
-      {/* 1. Inicialización por defecto de Consent Mode v2 */}
       <Script
         id="google-consent-mode"
-        strategy="beforeInteractive"
         dangerouslySetInnerHTML={{
           __html: `
             window.dataLayer = window.dataLayer || [];
-            function gtag(){window.dataLayer.push(arguments);}
-            
-            // Establecer denegado por defecto en la carga inicial (RGPD estricto)
-            gtag('consent', 'default', {
-              'ad_storage': 'denied',
-              'analytics_storage': 'denied',
-              'ad_user_data': 'denied',
-              'ad_personalization': 'denied',
-              'wait_for_update': 500
-            });
-            
-            // Configurar dataLayer para GTM
-            gtag('js', new Date());
+            window.gtag = function(){window.dataLayer.push(arguments);};
+            window.gtag('consent', 'default', ${JSON.stringify(toGoogleConsent(initial))});
+            window.gtag('js', new Date());
+            ${gaId ? `window.gtag('config', ${JSON.stringify(gaId)});` : ''}
+            ${gtmId ? "window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});" : ''}
           `,
         }}
       />
-
-      {/* 2. Inyección de Google Analytics 4 (GA4) */}
-      {gaId && (
-        <>
-          <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-            strategy="afterInteractive"
-          />
-          <Script
-            id="google-analytics-init"
-            strategy="afterInteractive"
-            dangerouslySetInnerHTML={{
-              __html: `
-                gtag('config', '${gaId}', {
-                  page_path: window.location.pathname,
-                });
-              `,
-            }}
-          />
-        </>
-      )}
-
-      {/* 3. Inyección de Google Tag Manager (GTM) */}
-      {gtmId && (
-        <Script
-          id="google-tag-manager-init"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-              new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-              j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-              'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-              })(window,document,'script','dataLayer','${gtmId}');
-            `,
-          }}
-        />
-      )}
+      {gaId && <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`} />}
+      {gtmId && <Script src={`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`} />}
     </>
   );
 }
 
-// Extender la interfaz del objeto window global de TypeScript
 declare global {
   interface Window {
-    dataLayer?: any[];
-    gtag?: (...args: any[]) => void;
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
   }
 }

@@ -1,28 +1,50 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations, useLocale } from 'next-intl';
 import Link from 'next/link';
-import { contactSchema, type ContactData } from '@/lib/contact-schema';
-import { paths } from '@/lib/site';
+import { contactSchema, type ContactData, type ContactInput } from '@/lib/contact-schema';
+import { paths, site } from '@/lib/site';
 import styles from './ContactForm.module.css';
+
+type Status = 'idle' | 'sending' | 'success' | 'error' | 'error_rate' | 'error_unavailable';
+
+function statusFor(code: number): Status {
+  if (code === 429) return 'error_rate';
+  if (code === 502 || code === 503) return 'error_unavailable';
+  return 'error';
+}
+
+function FieldError({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <span id={id} className="form-error" role="alert">
+      {children}
+    </span>
+  );
+}
 
 export default function ContactForm() {
   const t = useTranslations('contact.form');
   const locale = useLocale();
   const services = t.raw('services') as string[];
-  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<Status>('idle');
+  const successRef = useRef<HTMLHeadingElement>(null);
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<ContactData>({
+  } = useForm<ContactInput, unknown, ContactData>({
     resolver: zodResolver(contactSchema),
-    defaultValues: { website: '' },
+    defaultValues: { website: '', service: '' },
   });
+
+  // El formulario desaparece al enviarse: el foco pasa a la confirmación.
+  useEffect(() => {
+    if (status === 'success') successRef.current?.focus();
+  }, [status]);
 
   const onSubmit = async (data: ContactData) => {
     setStatus('sending');
@@ -32,11 +54,19 @@ export default function ContactForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
-      setStatus(res.ok ? 'success' : 'error');
+      setStatus(res.ok ? 'success' : statusFor(res.status));
     } catch {
       setStatus('error');
     }
   };
+
+  /** Atributos comunes de un campo: registro, estado de error y su descripción. */
+  const field = (name: Exclude<keyof ContactInput, 'website'>) => ({
+    id: `cf-${name}`,
+    'aria-invalid': Boolean(errors[name]),
+    'aria-describedby': errors[name] ? `cf-${name}-error` : undefined,
+    ...register(name),
+  });
 
   if (status === 'success') {
     return (
@@ -46,74 +76,46 @@ export default function ContactForm() {
             <path d="M4 12.5l5 5L20 6.5" />
           </svg>
         </span>
-        <h3 className={styles.successTitle}>{t('success_title')}</h3>
+        <h2 ref={successRef} tabIndex={-1} className={styles.successTitle}>
+          {t('success_title')}
+        </h2>
         <p className={styles.successDesc}>{t('success_desc')}</p>
       </div>
     );
   }
+
+  const failed = status === 'error' || status === 'error_rate' || status === 'error_unavailable';
 
   return (
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
       <div className={styles.row}>
         <div className="form-group">
           <label className="form-label" htmlFor="cf-name">{t('name')} *</label>
-          <input
-            id="cf-name"
-            className="form-input"
-            type="text"
-            autoComplete="name"
-            aria-invalid={!!errors.name}
-            {...register('name')}
-          />
-          {errors.name && <span className="form-error" role="alert">{t('errors.name')}</span>}
+          <input className="form-input" type="text" autoComplete="name" maxLength={120} aria-required="true" {...field('name')} />
+          {errors.name && <FieldError id="cf-name-error">{t('errors.name')}</FieldError>}
         </div>
         <div className="form-group">
           <label className="form-label" htmlFor="cf-company">{t('company')}</label>
-          <input
-            id="cf-company"
-            className="form-input"
-            type="text"
-            autoComplete="organization"
-            {...register('company')}
-          />
+          <input className="form-input" type="text" autoComplete="organization" maxLength={160} {...field('company')} />
         </div>
       </div>
 
       <div className={styles.row}>
         <div className="form-group">
           <label className="form-label" htmlFor="cf-email">{t('email')} *</label>
-          <input
-            id="cf-email"
-            className="form-input"
-            type="email"
-            autoComplete="email"
-            aria-invalid={!!errors.email}
-            {...register('email')}
-          />
-          {errors.email && <span className="form-error" role="alert">{t('errors.email')}</span>}
+          <input className="form-input" type="email" autoComplete="email" maxLength={200} aria-required="true" {...field('email')} />
+          {errors.email && <FieldError id="cf-email-error">{t('errors.email')}</FieldError>}
         </div>
         <div className="form-group">
           <label className="form-label" htmlFor="cf-phone">{t('phone')}</label>
-          <input
-            id="cf-phone"
-            className="form-input"
-            type="tel"
-            autoComplete="tel"
-            aria-invalid={!!errors.phone}
-            {...register('phone')}
-          />
+          <input className="form-input" type="tel" autoComplete="tel" maxLength={20} {...field('phone')} />
+          {errors.phone && <FieldError id="cf-phone-error">{t('errors.phone')}</FieldError>}
         </div>
       </div>
 
       <div className="form-group">
         <label className="form-label" htmlFor="cf-service">{t('service')} *</label>
-        <select
-          id="cf-service"
-          className="form-select"
-          aria-invalid={!!errors.service}
-          defaultValue=""
-          {...register('service')}
-        >
+        <select className="form-select" aria-required="true" {...field('service')}>
           <option value="" disabled>
             —
           </option>
@@ -121,19 +123,13 @@ export default function ContactForm() {
             <option key={s} value={s}>{s}</option>
           ))}
         </select>
-        {errors.service && <span className="form-error" role="alert">{t('errors.service')}</span>}
+        {errors.service && <FieldError id="cf-service-error">{t('errors.service')}</FieldError>}
       </div>
 
       <div className="form-group">
         <label className="form-label" htmlFor="cf-message">{t('message')} *</label>
-        <textarea
-          id="cf-message"
-          className="form-textarea"
-          rows={5}
-          aria-invalid={!!errors.message}
-          {...register('message')}
-        />
-        {errors.message && <span className="form-error" role="alert">{t('errors.message')}</span>}
+        <textarea className="form-textarea" rows={5} maxLength={4000} aria-required="true" {...field('message')} />
+        {errors.message && <FieldError id="cf-message-error">{t('errors.message')}</FieldError>}
       </div>
 
       {/* Honeypot anti-spam: oculto para humanos */}
@@ -142,13 +138,8 @@ export default function ContactForm() {
         <input id="cf-website" type="text" tabIndex={-1} autoComplete="off" {...register('website')} />
       </div>
 
-      <label className="form-checkbox-label">
-        <input
-          type="checkbox"
-          className="form-checkbox"
-          aria-invalid={!!errors.privacy}
-          {...register('privacy')}
-        />
+      <label className="form-checkbox-label" htmlFor="cf-privacy">
+        <input type="checkbox" className="form-checkbox" aria-required="true" {...field('privacy')} />
         <span>
           {t('privacy')}{' '}
           <Link href={`/${locale}${paths.privacy}`} className={styles.privacyLink}>
@@ -157,10 +148,19 @@ export default function ContactForm() {
           *
         </span>
       </label>
-      {errors.privacy && <span className="form-error" role="alert">{t('errors.privacy')}</span>}
+      {errors.privacy && <FieldError id="cf-privacy-error">{t('errors.privacy')}</FieldError>}
 
-      {status === 'error' && (
-        <p className={styles.errorBox} role="alert">{t('error')}</p>
+      {failed && (
+        <div className={styles.errorBox} role="alert">
+          <p>{t(status)}</p>
+          <p className={styles.errorLinks}>
+            <a href={`tel:${site.phoneIntl}`}>{site.phone}</a>
+            <a href={`https://wa.me/${site.whatsappIntl}`} target="_blank" rel="noopener noreferrer">
+              WhatsApp {site.whatsapp}
+            </a>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        </div>
       )}
 
       <button type="submit" className="btn btn--primary btn--lg" disabled={status === 'sending'}>
