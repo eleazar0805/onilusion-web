@@ -776,7 +776,7 @@
         },
         {
           "h": "Gérer les cookies",
-          "p": "Vous pouvez accepter ou refuser les cookies non essentiels depuis le bandeau de configuration. Vous pouvez également supprimer ou bloquer les cookies depuis les paramètres de votre navigateur à tout moment."
+          "p": "Si le site ajoute des cookies non essentiels, vous pourrez les accepter ou les refuser depuis le bandeau de configuration. Vous pouvez également supprimer ou bloquer les cookies depuis les paramètres de votre navigateur à tout moment."
         },
         {
           "h": "Mises à jour",
@@ -863,7 +863,8 @@
   "a11y": {
     "main_nav": "Navigation principale",
     "mobile_nav": "Menu mobile",
-    "home_link": "Onilusion — Accueil",
+    "logo_tagline": "Solutions technologiques",
+    "home_link": "Accueil",
     "open_menu": "Ouvrir le menu",
     "close_menu": "Fermer le menu",
     "language": "Langue",

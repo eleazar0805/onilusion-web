@@ -83,8 +83,9 @@ export default function Header() {
       <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>
         <div className="container">
           <nav className={styles.nav} aria-label={t('a11y.main_nav')}>
-            <Link href={`/${locale}`} className={styles.logo} aria-label={t('a11y.home_link')}>
-              <Logo />
+            <Link href={`/${locale}`} className={styles.logo}>
+              <Logo tagline={t('a11y.logo_tagline')} />
+              <span className="sr-only">, {t('a11y.home_link')}</span>
             </Link>
 
             {/* Navegación de escritorio */}

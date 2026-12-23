@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// Sin esto, zod prueba `new Function` y la CSP registra una violación en cada visita al formulario.
+z.config({ jitless: true });
+
 /** Esquema compartido cliente/servidor para el formulario de contacto. */
 export const contactSchema = z.object({
   name: z.string().trim().min(2).max(120),

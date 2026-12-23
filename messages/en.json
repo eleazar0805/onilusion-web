@@ -776,7 +776,7 @@
         },
         {
           "h": "Managing cookies",
-          "p": "You can accept or reject non-essential cookies from the settings banner. You can also delete or block cookies from your browser settings at any time."
+          "p": "If the site adds non-essential cookies, you will be able to accept or reject them from the settings banner. You can also delete or block cookies from your browser settings at any time."
         },
         {
           "h": "Updates",
@@ -863,7 +863,8 @@
   "a11y": {
     "main_nav": "Main navigation",
     "mobile_nav": "Mobile menu",
-    "home_link": "Onilusion — Home",
+    "logo_tagline": "Technology solutions",
+    "home_link": "Home",
     "open_menu": "Open menu",
     "close_menu": "Close menu",
     "language": "Language",
