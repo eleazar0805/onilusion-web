@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Logo from '@/components/ui/Logo';
 import Icon from '@/components/ui/Icon';
 import { site, paths, servicePath, sectorNavItems } from '@/lib/site';
+import { trackingEnabled } from '@/lib/consent';
 import CookieSettingsButton from './CookieSettingsButton';
 import LanguageSwitch from './LanguageSwitch';
 import styles from './Footer.module.css';
@@ -16,8 +17,9 @@ export default async function Footer({ locale }: { locale: string }) {
       <div className="container">
         <div className={styles.top}>
           <div className={styles.brand}>
-            <Link href={`/${locale}`} className={styles.logo} aria-label={t('a11y.home_link')}>
-              <Logo />
+            <Link href={`/${locale}`} className={styles.logo}>
+              <Logo tagline={t('a11y.logo_tagline')} />
+              <span className="sr-only">, {t('a11y.home_link')}</span>
             </Link>
             <p className={styles.desc}>{t('footer.description')}</p>
             <div className={styles.social}>
@@ -102,9 +104,11 @@ export default async function Footer({ locale }: { locale: string }) {
                 <li><Link href={`/${locale}${paths.legal}`}>{t('footer.links.legal')}</Link></li>
                 <li><Link href={`/${locale}${paths.privacy}`}>{t('footer.links.privacy')}</Link></li>
                 <li><Link href={`/${locale}${paths.cookies}`}>{t('footer.links.cookies')}</Link></li>
-                <li>
-                  <CookieSettingsButton label={t('footer.links.cookie_prefs')} className={styles.cookieBtn} />
-                </li>
+                {trackingEnabled && (
+                  <li>
+                    <CookieSettingsButton label={t('footer.links.cookie_prefs')} className={styles.cookieBtn} />
+                  </li>
+                )}
               </ul>
             </div>
           </div>

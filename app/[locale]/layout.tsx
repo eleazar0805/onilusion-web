@@ -11,6 +11,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CookieBanner from '@/components/layout/CookieBanner';
 import GoogleTracking from '@/components/ui/GoogleTracking';
+import { trackingEnabled } from '@/lib/consent';
 import MobileStickyActions from '@/components/layout/MobileStickyActions';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import '@/styles/globals.css';
@@ -81,7 +82,7 @@ export default async function LocaleLayout({
           <Header />
           <main id="contenido" tabIndex={-1}>{children}</main>
           <Footer locale={locale} />
-          <CookieBanner />
+          {trackingEnabled && <CookieBanner />}
           <MobileStickyActions />
         </NextIntlClientProvider>
         {/* Métricas de rendimiento reales (solo activo en Vercel, sin cookies) */}

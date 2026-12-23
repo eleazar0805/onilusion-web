@@ -766,7 +766,7 @@
         },
         {
           "h": "Cómo gestionar las cookies",
-          "p": "Puedes aceptar o rechazar las cookies no esenciales desde el banner de configuración. Además, puedes eliminar o bloquear las cookies desde la configuración de tu navegador en cualquier momento."
+          "p": "Si el sitio incorpora cookies no esenciales, podrás aceptarlas o rechazarlas desde el banner de configuración. Además, puedes eliminar o bloquear las cookies desde la configuración de tu navegador en cualquier momento."
         },
         {
           "h": "Actualizaciones",
@@ -849,7 +849,8 @@
   "a11y": {
     "main_nav": "Navegación principal",
     "mobile_nav": "Menú móvil",
-    "home_link": "Onilusion — Inicio",
+    "logo_tagline": "Soluciones tecnológicas",
+    "home_link": "Inicio",
     "open_menu": "Abrir menú",
     "close_menu": "Cerrar menú",
     "language": "Idioma",

@@ -2,7 +2,7 @@ import styles from './Logo.module.css';
 
 type LogoProps = {
   variant?: 'dark' | 'light';
-  withTagline?: boolean;
+  tagline?: string;
   size?: number;
 };
 
@@ -11,7 +11,7 @@ type LogoProps = {
  * Versión vectorial del logo corporativo para renderizado nítido
  * sobre fondos claros y oscuros.
  */
-export default function Logo({ variant = 'dark', withTagline = true, size = 34 }: LogoProps) {
+export default function Logo({ variant = 'dark', tagline, size = 34 }: LogoProps) {
   return (
     <span className={styles.logo}>
       <svg
@@ -44,7 +44,7 @@ export default function Logo({ variant = 'dark', withTagline = true, size = 34 }
         <span className={`${styles.wordmark} ${variant === 'light' ? styles.wordmarkLight : ''}`}>
           onilusion
         </span>
-        {withTagline && <span className={styles.tagline}>Soluciones tecnológicas</span>}
+        {tagline && <span className={styles.tagline}>{tagline}</span>}
       </span>
     </span>
   );

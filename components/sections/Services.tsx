@@ -45,7 +45,6 @@ export default async function Services({ locale }: { locale: string }) {
               <Link
                 href={`/${locale}${servicePath(item.id)}`}
                 className={styles.card}
-                aria-label={item.title}
               >
                 <span className={styles.icon}>
                   <Icon name={serviceIcons[item.id] ?? 'target'} size={24} />

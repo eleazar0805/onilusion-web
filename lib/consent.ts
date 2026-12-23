@@ -1,5 +1,8 @@
 /** Consentimiento de cookies: única fuente de verdad para el banner y la analítica. */
 
+/** Sin GA4 ni GTM solo hay almacenamiento técnico: no hay nada que consentir ni que preguntar. */
+export const trackingEnabled = Boolean(process.env.NEXT_PUBLIC_GA_ID || process.env.NEXT_PUBLIC_GTM_ID);
+
 export type Consent = { analytics: boolean; marketing: boolean };
 
 const KEY_STATUS = 'onilusion_cookie_consent';
