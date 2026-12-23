@@ -3,7 +3,7 @@
 import { useTranslations, useLocale } from 'next-intl';
 import Link from 'next/link';
 import Icon from '@/components/ui/Icon';
-import { site, paths } from '@/lib/site';
+import { site, paths, whatsappUrl } from '@/lib/site';
 import styles from './MobileStickyActions.module.css';
 
 export default function MobileStickyActions() {
@@ -27,7 +27,7 @@ export default function MobileStickyActions() {
 
       {/* Botón de WhatsApp */}
       <a
-        href={`https://wa.me/${site.whatsappIntl}`}
+        href={whatsappUrl(locale)}
         target="_blank"
         rel="noopener noreferrer"
         className={`${styles.actionBtn} ${styles.whatsappBtn}`}

@@ -5,13 +5,16 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations, useLocale } from 'next-intl';
 import Link from 'next/link';
+import { track } from '@/lib/analytics';
 import { contactSchema, type ContactData, type ContactInput } from '@/lib/contact-schema';
-import { paths, site } from '@/lib/site';
+import { paths, site, whatsappUrl } from '@/lib/site';
+import Turnstile, { turnstileSiteKey } from './Turnstile';
 import styles from './ContactForm.module.css';
 
-type Status = 'idle' | 'sending' | 'success' | 'error' | 'error_rate' | 'error_unavailable';
+type Status = 'idle' | 'sending' | 'success' | 'error' | 'error_rate' | 'error_unavailable' | 'error_captcha';
 
 function statusFor(code: number): Status {
+  if (code === 403) return 'error_captcha';
   if (code === 429) return 'error_rate';
   if (code === 502 || code === 503) return 'error_unavailable';
   return 'error';
@@ -30,6 +33,8 @@ export default function ContactForm() {
   const locale = useLocale();
   const services = t.raw('services') as string[];
   const [status, setStatus] = useState<Status>('idle');
+  const [captcha, setCaptcha] = useState('');
+  const [captchaRound, setCaptchaRound] = useState(0);
   const successRef = useRef<HTMLHeadingElement>(null);
 
   const {
@@ -52,16 +57,24 @@ export default function ContactForm() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, locale, captcha }),
       });
-      setStatus(res.ok ? 'success' : statusFor(res.status));
+      if (res.ok) {
+        track('generate_lead', { service: data.service, page_locale: locale });
+        setStatus('success');
+        return;
+      }
+      setStatus(statusFor(res.status));
     } catch {
       setStatus('error');
     }
+    // El token de Turnstile es de un solo uso: se pide otro para el reintento.
+    setCaptcha('');
+    setCaptchaRound((n) => n + 1);
   };
 
   /** Atributos comunes de un campo: registro, estado de error y su descripción. */
-  const field = (name: Exclude<keyof ContactInput, 'website'>) => ({
+  const field = (name: Exclude<keyof ContactInput, 'website' | 'locale' | 'captcha'>) => ({
     id: `cf-${name}`,
     'aria-invalid': Boolean(errors[name]),
     'aria-describedby': errors[name] ? `cf-${name}-error` : undefined,
@@ -84,7 +97,7 @@ export default function ContactForm() {
     );
   }
 
-  const failed = status === 'error' || status === 'error_rate' || status === 'error_unavailable';
+  const failed = status === 'error' || status === 'error_rate' || status === 'error_unavailable' || status === 'error_captcha';
 
   return (
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -155,7 +168,7 @@ export default function ContactForm() {
           <p>{t(status)}</p>
           <p className={styles.errorLinks}>
             <a href={`tel:${site.phoneIntl}`}>{site.phone}</a>
-            <a href={`https://wa.me/${site.whatsappIntl}`} target="_blank" rel="noopener noreferrer">
+            <a href={whatsappUrl(locale)} target="_blank" rel="noopener noreferrer">
               WhatsApp {site.whatsapp}
             </a>
             <a href={`mailto:${site.email}`}>{site.email}</a>
@@ -163,7 +176,13 @@ export default function ContactForm() {
         </div>
       )}
 
-      <button type="submit" className="btn btn--primary btn--lg" disabled={status === 'sending'}>
+      <Turnstile key={captchaRound} locale={locale} onToken={setCaptcha} />
+
+      <button
+        type="submit"
+        className="btn btn--primary btn--lg"
+        disabled={status === 'sending' || (Boolean(turnstileSiteKey) && !captcha)}
+      >
         {status === 'sending' ? t('sending') : t('submit')}
       </button>
     </form>

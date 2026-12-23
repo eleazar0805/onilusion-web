@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { routing } from '@/i18n/routing';
 import { site, paths, localeUrl, serviceSlugs, slugToServiceId } from '@/lib/site';
 import { notFoundMetadata, pageMetadata } from '@/lib/seo';
-import { breadcrumbSchema, faqSchema } from '@/lib/schema';
+import { areaServed, breadcrumbSchema, faqSchema } from '@/lib/schema';
 import JsonLd from '@/components/ui/JsonLd';
 import Icon from '@/components/ui/Icon';
 import Reveal from '@/components/ui/Reveal';
@@ -87,7 +87,7 @@ export default async function ServiceLandingPage({ params }: Props) {
     description: landing.meta_desc,
     url: localeUrl(locale, `${paths.services}/${slug}`),
     provider: { '@id': `${site.url}/#organization` },
-    areaServed: { '@type': 'Country', name: 'España' },
+    areaServed,
     serviceType: category.title,
   };
 

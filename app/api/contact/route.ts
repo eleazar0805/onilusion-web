@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import nodemailer from 'nodemailer';
 import { contactSchema } from '@/lib/contact-schema';
 import { clientIp } from '@/lib/client-ip';
 import { createRateLimiter } from '@/lib/rate-limit';
-import { site } from '@/lib/site';
+import { deliverLead } from '@/lib/contact-delivery';
+import { turnstileEnabled, verifyTurnstile } from '@/lib/turnstile';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -13,27 +13,54 @@ const MAX_BODY_BYTES = 32 * 1024;
 /* 5 envíos por IP cada 15 minutos. */
 const isLimited = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 5 });
 
-/** Neutraliza saltos de línea en campos de cabecera para evitar header injection. */
-function singleLine(value: string): string {
-  return value.replace(/[\r\n]+/g, ' ').trim();
-}
-
 function fail(error: string, status: number) {
   return NextResponse.json({ ok: false, error }, { status });
 }
 
+/** Solo se aceptan envíos desde la propia web (evita CSRF y uso desde otros sitios). */
+function sameOrigin(request: NextRequest): boolean {
+  const origin = request.headers.get('origin');
+  if (!origin) return false;
+  try {
+    return new URL(origin).host === request.headers.get('host');
+  } catch {
+    return false;
+  }
+}
+
+/** Lee el cuerpo cortando en cuanto supera el límite, declare lo que declare el cliente. */
+async function readBody(request: NextRequest): Promise<string | null> {
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
 export async function POST(request: NextRequest) {
+  if (!sameOrigin(request)) return fail('forbidden', 403);
   // Exigir JSON impide que un formulario de otra web envíe solicitudes
   // desde el navegador de sus visitas (obliga a preflight CORS).
   if (!request.headers.get('content-type')?.startsWith('application/json')) {
     return fail('unsupported_type', 415);
   }
-  if (isLimited(clientIp(request.headers))) return fail('rate_limited', 429);
+  const ip = clientIp(request.headers);
+  if (isLimited(ip)) return fail('rate_limited', 429);
 
   let body: unknown;
   try {
-    const raw = await request.text();
-    if (Buffer.byteLength(raw) > MAX_BODY_BYTES) return fail('too_large', 413);
+    const raw = await readBody(request);
+    if (raw === null) return fail('too_large', 413);
     body = JSON.parse(raw);
   } catch {
     return fail('invalid_json', 400);
@@ -47,52 +74,18 @@ export async function POST(request: NextRequest) {
   // Honeypot relleno: respondemos OK sin procesar para no dar pistas al bot.
   if (data.website) return NextResponse.json({ ok: true });
 
-  const smtpHost = process.env.SMTP_HOST;
+  if (turnstileEnabled() && !(await verifyTurnstile(data.captcha, ip))) return fail('captcha', 403);
 
-  if (!smtpHost) {
+  const result = await deliverLead(data);
+  if (result === 'failed') return fail('send_failed', 502);
+  if (result === 'not_configured') {
     // En producción NUNCA confirmamos una solicitud que no se va a entregar:
     // el visitante creería que le vamos a contestar y el contacto se perdería.
     if (process.env.NODE_ENV === 'production') {
-      console.error('[contacto] SMTP_HOST sin configurar: la solicitud no se ha podido enviar.');
+      console.error('[contacto] Sin canal de entrega: configura RESEND_API_KEY, SMTP_HOST o CONTACT_WEBHOOK_URL.');
       return fail('not_configured', 503);
     }
-    console.info('[contacto] Solicitud válida (SMTP sin configurar, modo desarrollo).');
-    return NextResponse.json({ ok: true });
+    console.info('[contacto] Solicitud válida (sin canal de entrega, modo desarrollo).');
   }
-
-  try {
-    const transporter = nodemailer.createTransport({
-      host: smtpHost,
-      port: Number(process.env.SMTP_PORT || 587),
-      secure: process.env.SMTP_SECURE === 'true',
-      auth: process.env.SMTP_USER
-        ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
-        : undefined,
-      connectionTimeout: 8_000,
-      greetingTimeout: 8_000,
-      socketTimeout: 15_000,
-    });
-
-    await transporter.sendMail({
-      from: process.env.SMTP_FROM || 'Web Onilusion <no-reply@onilusion.com>',
-      to: process.env.CONTACT_EMAIL || site.email,
-      replyTo: { name: singleLine(data.name), address: data.email },
-      subject: `[Web] Solicitud de ${singleLine(data.name)} — ${singleLine(data.service)}`,
-      text: [
-        `Nombre: ${data.name}`,
-        `Empresa: ${data.company || '—'}`,
-        `Email: ${data.email}`,
-        `Teléfono: ${data.phone || '—'}`,
-        `Servicio: ${data.service}`,
-        '',
-        'Mensaje:',
-        data.message,
-      ].join('\n'),
-    });
-
-    return NextResponse.json({ ok: true });
-  } catch (error) {
-    console.error('[contacto] Error enviando email:', error);
-    return fail('send_failed', 502);
-  }
+  return NextResponse.json({ ok: true });
 }

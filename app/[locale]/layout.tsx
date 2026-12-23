@@ -68,7 +68,9 @@ export default async function LocaleLayout({
     contact: messages.contact,
     mobile_sticky: messages.mobile_sticky,
     a11y: messages.a11y,
-  } as typeof messages;
+    hero: { pause: messages.hero.pause, play: messages.hero.play },
+    error: messages.error,
+  } as unknown as typeof messages;
 
   return (
     <html lang={locale} className={`${sora.variable} ${inter.variable}`}>

@@ -2,6 +2,7 @@
 
 import Script from 'next/script';
 import { useEffect, useState } from 'react';
+import { track } from '@/lib/analytics';
 import { CONSENT_EVENT, readConsent, toGoogleConsent, type Consent } from '@/lib/consent';
 
 const gaId = process.env.NEXT_PUBLIC_GA_ID;
@@ -33,6 +34,24 @@ export default function GoogleTracking() {
     };
   }, []);
 
+  // Conversiones por contacto directo: teléfono, WhatsApp y email.
+  useEffect(() => {
+    if (!gaId && !gtmId) return;
+    const onClick = (e: MouseEvent) => {
+      const href = (e.target as Element | null)?.closest?.('a')?.getAttribute('href') ?? '';
+      const method = href.startsWith('tel:')
+        ? 'phone'
+        : href.startsWith('https://wa.me/')
+          ? 'whatsapp'
+          : href.startsWith('mailto:')
+            ? 'email'
+            : null;
+      if (method) track('contact_click', { method, page_path: window.location.pathname });
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
+
   if (!initial) return null;
 
   return (
@@ -54,11 +73,4 @@ export default function GoogleTracking() {
       {gtmId && <Script src={`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`} />}
     </>
   );
-}
-
-declare global {
-  interface Window {
-    dataLayer?: unknown[];
-    gtag?: (...args: unknown[]) => void;
-  }
 }

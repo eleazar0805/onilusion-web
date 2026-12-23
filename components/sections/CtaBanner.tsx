@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import Icon from '@/components/ui/Icon';
 import Reveal from '@/components/ui/Reveal';
-import { site, paths } from '@/lib/site';
+import { site, paths, whatsappUrl } from '@/lib/site';
 import styles from './CtaBanner.module.css';
 
 export default async function CtaBanner({ locale }: { locale: string }) {
@@ -30,7 +30,7 @@ export default async function CtaBanner({ locale }: { locale: string }) {
 
             <div className={styles.channels}>
               <a
-                href={`https://wa.me/${site.whatsappIntl}`}
+                href={whatsappUrl(locale)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.channel}

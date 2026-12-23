@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { MOTION_EVENT } from '@/components/ui/MotionToggle';
 import styles from './Hero.module.css';
 
 /**
@@ -30,9 +31,18 @@ export default function HeroVideo() {
 
     video.muted = true;
     video.defaultMuted = true;
-    video.play().catch(() => {
-      /* Reproducción bloqueada por el navegador: se muestra el póster. */
-    });
+    const play = () =>
+      video.play().catch(() => {
+        /* Reproducción bloqueada por el navegador: se muestra el póster. */
+      });
+    const onMotion = (e: Event) => {
+      if ((e as CustomEvent<{ paused: boolean }>).detail.paused) video.pause();
+      else play();
+    };
+
+    play();
+    window.addEventListener(MOTION_EVENT, onMotion);
+    return () => window.removeEventListener(MOTION_EVENT, onMotion);
   }, []);
 
   return (

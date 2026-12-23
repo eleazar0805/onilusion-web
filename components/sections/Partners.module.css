@@ -59,6 +59,10 @@
   animation-play-state: paused;
 }
 
+:global(html[data-motion-paused]) .track {
+  animation-play-state: paused;
+}
+
 @keyframes marquee {
   from { transform: translateX(0); }
   /* La lista está duplicada: -50% enlaza con el inicio sin corte visible */
