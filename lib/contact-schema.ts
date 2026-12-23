@@ -17,6 +17,9 @@ export const contactSchema = z.object({
   // Honeypot: los humanos lo dejan vacío. Aquí se acepta con contenido para que
   // la API pueda responder OK sin procesarlo y no dar pistas al bot.
   website: z.string().max(2000).optional(),
+  locale: z.enum(['es', 'en', 'fr']).optional(),
+  // Token de Cloudflare Turnstile (solo si la integración está activa).
+  captcha: z.string().max(4096).optional(),
 });
 
 export type ContactInput = z.input<typeof contactSchema>;

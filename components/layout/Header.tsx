@@ -7,7 +7,7 @@ import { useState, useEffect, useRef } from 'react';
 import Logo from '@/components/ui/Logo';
 import Icon from '@/components/ui/Icon';
 import LanguageSwitch from './LanguageSwitch';
-import { site, paths } from '@/lib/site';
+import { site, paths, whatsappUrl } from '@/lib/site';
 import styles from './Header.module.css';
 
 export default function Header() {
@@ -112,7 +112,7 @@ export default function Header() {
                 <span>{site.phone}</span>
               </a>
               <a
-                href={`https://wa.me/${site.whatsappIntl}`}
+                href={whatsappUrl(locale)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.whatsapp}
@@ -182,7 +182,7 @@ export default function Header() {
               {site.phone}
             </a>
             <a
-              href={`https://wa.me/${site.whatsappIntl}`}
+              href={whatsappUrl(locale)}
               target="_blank"
               rel="noopener noreferrer"
               className={styles.mobileChannel}

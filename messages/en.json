@@ -17,7 +17,9 @@
     "trust3": "Solutions tailored to each client",
     "cta_primary": "Request Consultation",
     "cta_secondary": "View Services",
-    "trust4": "On-site and remote technical support"
+    "trust4": "On-site and remote technical support",
+    "pause": "Pause animations",
+    "play": "Resume animations"
   },
   "trust": {
     "years_label": "Years of experience",
@@ -344,7 +346,15 @@
         "phone": "Enter a valid phone number (digits, spaces and + ( ) - . only)."
       },
       "error_rate": "You have sent several requests in a row. Please wait a few minutes or call us.",
-      "error_unavailable": "We cannot receive requests through this form right now. Your message was not sent: please contact us by phone, WhatsApp or email."
+      "error_unavailable": "We cannot receive requests through this form right now. Your message was not sent: please contact us by phone, WhatsApp or email.",
+      "error_captcha": "We could not verify that you are a person. Reload the page or email us at info@onilusion.com."
+    },
+    "booking": "Book a video call",
+    "map": {
+      "title": "How to find us",
+      "notice": "The map is provided by Google Maps. When you load it, Google will receive your IP address and may use cookies.",
+      "load": "Load the map",
+      "open": "Open in Google Maps"
     }
   },
   "footer": {
@@ -368,7 +378,7 @@
       "cookie_prefs": "Cookie preferences"
     },
     "linkedin": "LinkedIn",
-    "copyright": "© 2001–2026 Onilusion S.A. All rights reserved.",
+    "copyright": "© 2001–{year} Onilusion S.A. All rights reserved.",
     "sectors_title": "Sectors"
   },
   "cookies": {
@@ -744,7 +754,7 @@
         },
         {
           "h": "Recipients",
-          "p": "Data is not shared with third parties except where legally required. No international data transfers take place."
+          "p": "We do not sell or share your data with third parties unless legally required. Some providers act as data processors so that we can offer the service: web hosting (Vercel Inc.) and the delivery and management of form messages. Some may process data outside the European Economic Area, in which case GDPR safeguards apply, such as the EU-US Data Privacy Framework or standard contractual clauses."
         },
         {
           "h": "Your rights",
@@ -772,7 +782,11 @@
           "h": "Updates",
           "p": "This policy may be updated to reflect regulatory or technical changes. We recommend reviewing it periodically."
         }
-      ]
+      ],
+      "analytics": {
+        "h": "Google analytics cookies",
+        "p": "Only if you accept them, Google Analytics (Google Ireland Ltd.) sets the _ga and _ga_<id> cookies, which last up to 2 years, to measure visits and enquiries. You can withdraw your consent at any time from “Cookie preferences” in the footer: the cookies are deleted when you do."
+      }
     },
     "service_landing": {
       "included": "What's included",
@@ -862,5 +876,10 @@
   "og": {
     "tagline": "Technology solutions",
     "services": "IT Consulting · Cybersecurity · Cloud · Development"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "desc": "We could not load this page. Try again or call us on +34 914 009 634.",
+    "retry": "Try again"
   }
 }

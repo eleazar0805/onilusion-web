@@ -16,10 +16,15 @@ export default async function CookiesPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('pages.cookies');
-  const sections = (await getTranslations()).raw('pages.cookies.sections') as {
+  const sections = [...((await getTranslations()).raw('pages.cookies.sections') as {
     h: string;
     p: string;
-  }[];
+  }[])];
+
+  // La información sobre Google solo aplica si la analítica está configurada.
+  if (process.env.NEXT_PUBLIC_GA_ID || process.env.NEXT_PUBLIC_GTM_ID) {
+    sections.splice(2, 0, t.raw('analytics') as { h: string; p: string });
+  }
 
   return <LegalPage title={t('title')} subtitle={t('subtitle')} sections={sections} />;
 }

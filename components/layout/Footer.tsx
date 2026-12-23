@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import Logo from '@/components/ui/Logo';
 import Icon from '@/components/ui/Icon';
-import { site, paths, servicePath, sectorNavItems } from '@/lib/site';
+import { site, paths, servicePath, sectorNavItems, whatsappUrl } from '@/lib/site';
 import CookieSettingsButton from './CookieSettingsButton';
 import LanguageSwitch from './LanguageSwitch';
 import styles from './Footer.module.css';
@@ -49,7 +49,7 @@ export default async function Footer({ locale }: { locale: string }) {
                 {site.phone}
               </a>
               <a
-                href={`https://wa.me/${site.whatsappIntl}`}
+                href={whatsappUrl(locale)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.contactItem}
@@ -111,7 +111,7 @@ export default async function Footer({ locale }: { locale: string }) {
         </div>
 
         <div className={styles.bottom}>
-          <p className={styles.copyright}>{t('footer.copyright')}</p>
+          <p className={styles.copyright}>{t('footer.copyright', { year: String(new Date().getFullYear()) })}</p>
           <LanguageSwitch
             className={styles.langSwitch}
             linkClassName={styles.lang}

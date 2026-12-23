@@ -9,6 +9,13 @@ const orgAddress = {
   addressCountry: site.address.country,
 };
 
+/** Zona de servicio: presencial en Madrid y remota en toda España. */
+export const areaServed = [
+  { '@type': 'City', name: 'Madrid' },
+  { '@type': 'AdministrativeArea', name: 'Comunidad de Madrid' },
+  { '@type': 'Country', name: 'España' },
+];
+
 /** Organization + ProfessionalService (se emite en el layout, en todas las páginas). */
 export function organizationSchema(locale: string) {
   return {
@@ -20,7 +27,7 @@ export function organizationSchema(locale: string) {
         name: site.name,
         alternateName: site.brand,
         url: site.url,
-        logo: `${site.url}/icon.svg`,
+        logo: `${site.url}/logo.png`,
         email: site.email,
         telephone: site.phoneIntl,
         foundingDate: site.foundingDate,
@@ -44,7 +51,7 @@ export function organizationSchema(locale: string) {
         telephone: site.phoneIntl,
         email: site.email,
         address: orgAddress,
-        areaServed: { '@type': 'Country', name: 'España' },
+        areaServed,
         // Sin horario, coordenadas ni rango de precios: no están confirmados y Google los mostraría.
         sameAs: ['https://www.linkedin.com/company/onilusion'],
         hasMap: 'https://maps.google.com/?q=Calle+Doctor+Esquerdo,+105,+28007+Madrid',
@@ -77,7 +84,7 @@ export function servicesSchema(locale: string, services: { title: string; desc: 
         name: s.title,
         description: s.desc,
         provider: { '@id': `${site.url}/#organization` },
-        areaServed: { '@type': 'Country', name: 'España' },
+        areaServed,
       },
     })),
   };
