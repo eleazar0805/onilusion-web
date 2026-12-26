@@ -346,7 +346,9 @@
         "phone": "Enter a valid phone number (digits, spaces and + ( ) - . only)."
       },
       "error_rate": "You have sent several requests in a row. Please wait a few minutes or call us.",
-      "error_unavailable": "We cannot receive requests through this form right now. Your message was not sent: please contact us by phone, WhatsApp or email.",
+      "error_unavailable": "We cannot receive requests through this form right now and your message was not sent. Send it by WhatsApp or email instead: it is already written, you only need to press send.",
+      "send_whatsapp": "Send by WhatsApp",
+      "send_email": "Send by email",
       "error_captcha": "We could not verify that you are a person. Reload the page or email us at info@onilusion.com."
     },
     "booking": "Book a video call",

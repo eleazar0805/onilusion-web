@@ -346,7 +346,9 @@
         "phone": "Saisissez un numéro de téléphone valide (chiffres, espaces et + ( ) - . uniquement)."
       },
       "error_rate": "Vous avez envoyé plusieurs demandes à la suite. Patientez quelques minutes ou appelez-nous.",
-      "error_unavailable": "Nous ne pouvons pas recevoir de demandes via ce formulaire pour le moment. Votre message n'a pas été envoyé : contactez-nous par téléphone, WhatsApp ou email.",
+      "error_unavailable": "Nous ne pouvons pas recevoir de demandes via ce formulaire pour le moment et votre message n’a pas été envoyé. Envoyez-le par WhatsApp ou e-mail : il est déjà rédigé, il ne vous reste qu’à l’envoyer.",
+      "send_whatsapp": "Envoyer par WhatsApp",
+      "send_email": "Envoyer par e-mail",
       "error_captcha": "Nous n’avons pas pu vérifier que vous êtes une personne. Rechargez la page ou écrivez-nous à info@onilusion.com."
     },
     "booking": "Réserver une visioconférence",

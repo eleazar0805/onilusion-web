@@ -6,8 +6,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations, useLocale } from 'next-intl';
 import Link from 'next/link';
 import { track } from '@/lib/analytics';
+import { fallbackLinks } from '@/lib/contact-fallback';
 import { contactSchema, type ContactData, type ContactInput } from '@/lib/contact-schema';
-import { paths, site, whatsappUrl } from '@/lib/site';
+import { paths, site } from '@/lib/site';
 import Turnstile, { turnstileSiteKey } from './Turnstile';
 import styles from './ContactForm.module.css';
 
@@ -33,6 +34,7 @@ export default function ContactForm() {
   const locale = useLocale();
   const services = t.raw('services') as string[];
   const [status, setStatus] = useState<Status>('idle');
+  const [unsent, setUnsent] = useState<ContactData | null>(null);
   const [captcha, setCaptcha] = useState('');
   const [captchaRound, setCaptchaRound] = useState(0);
   const successRef = useRef<HTMLHeadingElement>(null);
@@ -68,6 +70,7 @@ export default function ContactForm() {
     } catch {
       setStatus('error');
     }
+    setUnsent(data);
     // El token de Turnstile es de un solo uso: se pide otro para el reintento.
     setCaptcha('');
     setCaptchaRound((n) => n + 1);
@@ -98,6 +101,17 @@ export default function ContactForm() {
   }
 
   const failed = status === 'error' || status === 'error_rate' || status === 'error_unavailable' || status === 'error_captcha';
+
+  const links =
+    failed && unsent
+      ? fallbackLinks(unsent, locale, {
+          name: t('name'),
+          company: t('company'),
+          email: t('email'),
+          phone: t('phone'),
+          service: t('service'),
+        })
+      : null;
 
   return (
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -166,12 +180,19 @@ export default function ContactForm() {
       {failed && (
         <div className={styles.errorBox} role="alert">
           <p>{t(status)}</p>
+          {links && (
+            <p className={styles.errorActions}>
+              <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--primary">
+                {t('send_whatsapp')}
+              </a>
+              <a href={links.email} className="btn btn--secondary">
+                {t('send_email')}
+              </a>
+            </p>
+          )}
           <p className={styles.errorLinks}>
             <a href={`tel:${site.phoneIntl}`}>{site.phone}</a>
-            <a href={whatsappUrl(locale)} target="_blank" rel="noopener noreferrer">
-              WhatsApp {site.whatsapp}
-            </a>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <span>{site.email}</span>
           </p>
         </div>
       )}
