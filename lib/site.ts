@@ -114,7 +114,7 @@ const whatsappGreeting: Record<string, string> = {
   fr: 'Bonjour, je vous contacte depuis le site d’Onilusion et j’aimerais poser une question.',
 };
 
-export function whatsappUrl(locale: string): string {
-  const text = whatsappGreeting[locale] ?? whatsappGreeting.es;
+export function whatsappUrl(locale: string, message?: string): string {
+  const text = message ?? whatsappGreeting[locale] ?? whatsappGreeting.es;
   return `https://wa.me/${site.whatsappIntl}?text=${encodeURIComponent(text)}`;
 }

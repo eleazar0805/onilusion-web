@@ -346,7 +346,9 @@
         "phone": "Introduce un teléfono válido (solo números, espacios y los signos + ( ) - .)."
       },
       "error_rate": "Has enviado varias solicitudes seguidas. Espera unos minutos o llámanos.",
-      "error_unavailable": "Ahora mismo no podemos recibir solicitudes por el formulario. Tu mensaje no se ha enviado: contáctanos por teléfono, WhatsApp o email.",
+      "error_unavailable": "Ahora mismo no podemos recibir solicitudes por el formulario y tu mensaje no se ha enviado. Mándanoslo por WhatsApp o email: ya va escrito, solo tienes que pulsar enviar.",
+      "send_whatsapp": "Enviar por WhatsApp",
+      "send_email": "Enviar por email",
       "error_captcha": "No hemos podido comprobar que eres una persona. Recarga la página o escríbenos a info@onilusion.com."
     },
     "booking": "Reservar una videollamada",
