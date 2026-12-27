@@ -28,3 +28,25 @@ describe('fallbackLinks', () => {
     expect(decodeURIComponent(email).endsWith('…')).toBe(true);
   });
 });
+
+describe('fallbackLinks edge cases', () => {
+  it('limita el enlace completo con nombres y empresas multibyte válidos y conserva el email y mensaje', () => {
+    for (const locale of ['es', 'en', 'fr']) {
+      const links = fallbackLinks({ ...lead, name: '名'.repeat(120), company: '公'.repeat(160), message: 'Mensaje corto completo.' }, locale, labels);
+      expect(links.email.length).toBeLessThan(2000);
+      expect(links.whatsapp.length).toBeLessThan(2000);
+      const body = new URLSearchParams(links.email.split('?')[1]).get('body');
+      expect(body).toContain(lead.email);
+      expect(body).toContain('Mensaje corto completo.');
+      expect(new URL(links.whatsapp).searchParams.get('text')).toBe(body);
+    }
+  });
+
+  it('no rompe el formulario si se pega un emoji cortado o el asunto incluye saltos de línea', () => {
+    const links = fallbackLinks({ ...lead, message: 'Hola mundo\ud800', service: 'Cloud\r\nBcc: other@example.com' }, 'es', labels);
+    const params = new URLSearchParams(links.email.split('?')[1]);
+    expect(params.get('body')).toContain('Hola mundo\uFFFD');
+    expect(params.get('subject')).not.toMatch(/[\r\n]/);
+    expect(params.get('bcc')).toBeNull();
+  });
+});
