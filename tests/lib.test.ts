@@ -3,6 +3,7 @@ import { clientIp } from '@/lib/client-ip';
 import { createRateLimiter } from '@/lib/rate-limit';
 import {
   CONSENT_MAX_AGE_MS,
+  isConsentStorageKey,
   readConsent,
   toGoogleConsent,
   trackingCookieNames,
@@ -85,6 +86,13 @@ describe('consentimiento', () => {
       ad_user_data: 'denied',
       ad_personalization: 'denied',
     });
+  });
+
+  it('solo sincroniza claves de consentimiento o el borrado de almacenamiento', () => {
+    for (const key of [null, 'onilusion_cookie_consent', 'onilusion_cookie_prefs', 'onilusion_cookie_consent_meta']) {
+      expect(isConsentStorageKey(key)).toBe(true);
+    }
+    expect(isConsentStorageKey('otra')).toBe(false);
   });
 
   it('solo señala cookies de seguimiento', () => {

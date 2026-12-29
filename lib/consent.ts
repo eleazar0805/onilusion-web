@@ -17,6 +17,11 @@ export const CONSENT_MAX_AGE_MS = 24 * 30 * 24 * 60 * 60 * 1000;
 export const CONSENT_EVENT = 'onilusion:consent';
 export const OPEN_SETTINGS_EVENT = 'open-cookie-settings';
 
+/** Los cambios de cualquiera de estas claves (o clear()) afectan a la decisión. */
+export function isConsentStorageKey(key: string | null): boolean {
+  return key === null || key === KEY_STATUS || key === KEY_PREFS || key === KEY_META;
+}
+
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
 /** Devuelve la decisión guardada, o null si hay que preguntar (sin decisión, caducada u otra versión). */

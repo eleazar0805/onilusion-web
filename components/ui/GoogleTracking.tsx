@@ -3,7 +3,7 @@
 import Script from 'next/script';
 import { useEffect, useState } from 'react';
 import { track } from '@/lib/analytics';
-import { CONSENT_EVENT, readConsent, toGoogleConsent, type Consent } from '@/lib/consent';
+import { CONSENT_EVENT, clearTrackingCookies, isConsentStorageKey, readConsent, toGoogleConsent, type Consent } from '@/lib/consent';
 
 const gaId = process.env.NEXT_PUBLIC_GA_ID;
 const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
@@ -25,12 +25,29 @@ export default function GoogleTracking() {
       if (consent.analytics || consent.marketing) setInitial((prev) => prev ?? consent);
     };
 
-    const raf = requestAnimationFrame(() => apply(readConsent(localStorage)));
+    const fromStorage = () => {
+      try {
+        return readConsent(window.localStorage);
+      } catch {
+        return null;
+      }
+    };
+    const raf = requestAnimationFrame(() => apply(fromStorage()));
     const onConsent = (e: Event) => apply((e as CustomEvent<Consent>).detail);
+    // El evento personalizado solo llega a la pestaña que toma la decisión.
+    // Releer las claves compartidas propaga también retirada y borrado en otras pestañas.
+    const onStorage = (e: StorageEvent) => {
+      if (!isConsentStorageKey(e.key)) return;
+      const consent = fromStorage() ?? { analytics: false, marketing: false };
+      apply(consent);
+      if (!consent.analytics || !consent.marketing) clearTrackingCookies();
+    };
     window.addEventListener(CONSENT_EVENT, onConsent);
+    window.addEventListener('storage', onStorage);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener(CONSENT_EVENT, onConsent);
+      window.removeEventListener('storage', onStorage);
     };
   }, []);
 
