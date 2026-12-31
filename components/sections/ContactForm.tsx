@@ -7,6 +7,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import Link from 'next/link';
 import { track } from '@/lib/analytics';
 import { fallbackLinks } from '@/lib/contact-fallback';
+import ContactFallbackActions from './ContactFallbackActions';
 import { contactSchema, type ContactData, type ContactInput } from '@/lib/contact-schema';
 import { paths, site } from '@/lib/site';
 import Turnstile, { turnstileSiteKey } from './Turnstile';
@@ -181,14 +182,7 @@ export default function ContactForm() {
         <div className={styles.errorBox} role="alert">
           <p>{t(status)}</p>
           {links && (
-            <p className={styles.errorActions}>
-              <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--primary">
-                {t('send_whatsapp')}
-              </a>
-              <a href={links.email} className="btn btn--secondary">
-                {t('send_email')}
-              </a>
-            </p>
+            <ContactFallbackActions links={links} whatsappLabel={t('send_whatsapp')} emailLabel={t('send_email')} />
           )}
           <p className={styles.errorLinks}>
             <a href={`tel:${site.phoneIntl}`}>{site.phone}</a>

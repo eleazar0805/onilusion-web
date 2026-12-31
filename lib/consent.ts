@@ -17,17 +17,26 @@ export const CONSENT_MAX_AGE_MS = 24 * 30 * 24 * 60 * 60 * 1000;
 export const CONSENT_EVENT = 'onilusion:consent';
 export const OPEN_SETTINGS_EVENT = 'open-cookie-settings';
 
+/** Los cambios de cualquiera de estas claves (o clear()) afectan a la decisión. */
+export function isConsentStorageKey(key: string | null): boolean {
+  return key === null || key === KEY_STATUS || key === KEY_PREFS || key === KEY_META;
+}
+
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
 /** Devuelve la decisión guardada, o null si hay que preguntar (sin decisión, caducada u otra versión). */
 export function readConsent(store: Store, now: number = Date.now()): Consent | null {
   try {
-    if (!store.getItem(KEY_STATUS)) return null;
+    const status = store.getItem(KEY_STATUS);
+    if (!status || !['accepted', 'custom', 'rejected'].includes(status)) return null;
     const meta = JSON.parse(store.getItem(KEY_META) ?? 'null');
     const age = now - Date.parse(meta?.date);
-    if (meta?.version !== CONSENT_VERSION || !(age < CONSENT_MAX_AGE_MS)) return null;
+    if (meta?.version !== CONSENT_VERSION || !(age >= 0 && age < CONSENT_MAX_AGE_MS)) return null;
     const prefs = JSON.parse(store.getItem(KEY_PREFS) ?? '{}');
-    return { analytics: prefs?.analytics === true, marketing: prefs?.marketing === true };
+    if (typeof prefs?.analytics !== 'boolean' || typeof prefs?.marketing !== 'boolean') return null;
+    const expected = prefs.analytics && prefs.marketing ? 'accepted' : prefs.analytics || prefs.marketing ? 'custom' : 'rejected';
+    if (status !== expected) return null;
+    return { analytics: prefs.analytics, marketing: prefs.marketing };
   } catch {
     return null; // almacenamiento bloqueado o JSON corrupto
   }
@@ -37,10 +46,12 @@ export function writeConsent(store: Store, consent: Consent, now: Date = new Dat
   const { analytics, marketing } = consent;
   const status = analytics && marketing ? 'accepted' : analytics || marketing ? 'custom' : 'rejected';
   try {
-    store.setItem(KEY_STATUS, status);
+    // Invalidar primero; una escritura interrumpida no puede dejar preferencias antiguas activas.
+    store.setItem(KEY_STATUS, '');
     store.setItem(KEY_PREFS, JSON.stringify({ analytics, marketing }));
     // Rastro RGPD: cuándo y con qué versión de la política se decidió.
     store.setItem(KEY_META, JSON.stringify({ date: now.toISOString(), version: CONSENT_VERSION }));
+    store.setItem(KEY_STATUS, status);
   } catch {
     // Almacenamiento bloqueado: la decisión vale solo para esta página.
   }
