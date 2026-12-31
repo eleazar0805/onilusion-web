@@ -75,6 +75,41 @@ describe('consentimiento', () => {
     expect(readConsent(store, now.getTime())).toBeNull();
   });
 
+  it('rechaza decisiones fechadas en el futuro', () => {
+    const store = memory();
+    writeConsent(store, { analytics: true, marketing: true }, now);
+    expect(readConsent(store, now.getTime() - 1)).toBeNull();
+  });
+
+  it.each(['rejected', 'unknown'])('descarta el estado incoherente %s con preferencias concedidas', (status) => {
+    const store = memory();
+    writeConsent(store, { analytics: true, marketing: true }, now);
+    store.setItem('onilusion_cookie_consent', status);
+    expect(readConsent(store, now.getTime())).toBeNull();
+  });
+
+  it('rechaza preferencias incompletas', () => {
+    const store = memory();
+    writeConsent(store, { analytics: true, marketing: true }, now);
+    store.setItem('onilusion_cookie_prefs', JSON.stringify({ analytics: true }));
+    expect(readConsent(store, now.getTime())).toBeNull();
+  });
+
+  it.each([2, 3, 4])('no reactiva permisos antiguos si falla la escritura %i', (failAt) => {
+    const store = memory();
+    writeConsent(store, { analytics: true, marketing: true }, now);
+    let writes = 0;
+    writeConsent({
+      getItem: store.getItem,
+      setItem: (key, value) => {
+        if (++writes === failAt) throw new Error('storage quota');
+        store.setItem(key, value);
+      },
+    }, { analytics: false, marketing: false }, now);
+    expect(readConsent(store, now.getTime())?.analytics ?? false).toBe(false);
+    expect(readConsent(store, now.getTime())?.marketing ?? false).toBe(false);
+  });
+
   it('no falla con datos corruptos', () => {
     expect(readConsent(memory({ onilusion_cookie_consent: 'accepted', onilusion_cookie_consent_meta: '{' }))).toBeNull();
   });
